@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodingQuest – Integrasi Live (API + Blockly Sandbox + Canvas 2D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { display: ['Fredoka', 'sans-serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            cq: {
+              indigo: '#4F46E5', 'indigo-soft': '#EEF2FF',
+              emerald: '#10B981', 'emerald-soft': '#ECFDF5',
+              amber: '#F59E0B', 'amber-soft': '#FFFBEB',
+              orange: '#F97316', 'orange-soft': '#FFF7ED',
+              sky: '#0EA5E9', red: '#EF4444', 'red-soft': '#FEF2F2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="/" class="px-3 py-1.5 rounded-xl bg-cq-indigo-soft text-cq-indigo text-xs font-bold hover:bg-indigo-100">&larr; UI Figma Rendra</a>
+        <div>
+          <h1 class="font-display text-xl font-bold text-slate-900 leading-tight">CodingQuest <span class="text-cq-indigo">Live</span></h1>
+          <p class="text-[11px] text-slate-500">Integrasi Express API + Data Kawan + Simulasi 2D</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="healthBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">Cek server...</span>
+        <span id="userPill" class="hidden px-3 py-1 rounded-full bg-cq-emerald-soft text-emerald-700 font-bold"></span>
+        <button id="logoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-cq-red-soft text-cq-red font-bold hover:bg-red-100">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Auth Screen -->
+    <section id="authSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-6">
+      <h2 class="font-display text-2xl font-bold text-slate-900 mb-1">Masuk ke CodingQuest</h2>
+      <p class="text-sm text-slate-500 mb-4">Autentikasi JWT + bcrypt aktif (FR-01 / RBAC).</p>
+
+      <div class="mb-4">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Login Cepat (Demo Responsi)</p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="quickLogin('dina.sd@codingquest.id','Siswa123!')" class="p-2 rounded-xl bg-cq-indigo-soft text-cq-indigo font-bold hover:bg-indigo-100">Dina (Siswa SD)</button>
+          <button onclick="quickLogin('raka.smp@codingquest.id','Siswa123!')" class="p-2 rounded-xl bg-sky-50 text-cq-sky font-bold hover:bg-sky-100">Raka (Siswa SMP)</button>
+          <button onclick="quickLogin('sari.smp@codingquest.id','Siswa123!')" class="p-2 rounded-xl bg-cq-amber-soft text-amber-700 font-bold hover:bg-amber-100">Sari (0% Progres)</button>
+          <button onclick="quickLogin('guru.budi@codingquest.id','Guru123!')" class="p-2 rounded-xl bg-cq-emerald-soft text-emerald-700 font-bold hover:bg-emerald-100">Guru Budi (Fasilitator)</button>
+          <button onclick="quickLogin('admin@codingquest.id','Admin123!')" class="col-span-2 p-2 rounded-xl bg-cq-orange-soft text-cq-orange font-bold hover:bg-orange-100">Administrator (FR-10 CRUD Level)</button>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-3 border-t border-slate-100 pt-4">
+        <input id="loginId" type="text" placeholder="Email atau username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cq-indigo" />
+        <input id="loginPw" type="password" placeholder="Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cq-indigo" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-cq-indigo text-white font-bold text-sm hover:bg-indigo-700">Masuk</button>
+      </form>
+      <p id="authMsg" class="text-xs text-cq-red font-semibold mt-3"></p>
+    </section>
+
+    <!-- App Screen -->
+    <section id="appSection" class="hidden space-y-5">
+      <!-- Tabs -->
+      <nav class="flex flex-wrap gap-2">
+        <button data-tab="dashboard" class="tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-cq-indigo text-white">Dashboard &amp; Level</button>
+        <button data-tab="playground" class="tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Coding Playground</button>
+        <button data-tab="leaderboard" class="tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Leaderboard</button>
+        <button data-tab="kawan" class="tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Data Repo Kawan</button>
+        <button data-tab="facilitator" id="tabFacBtn" class="hidden tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Fasilitator</button>
+        <button data-tab="admin" id="tabAdminBtn" class="hidden tabBtn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200">Panel Admin</button>
+      </nav>
+
+      <!-- Tab: Dashboard -->
+      <div id="tab-dashboard" class="tabPanel space-y-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-xs text-slate-500">Progres Belajar</p>
+            <p id="sumPercent" class="font-display text-3xl font-bold text-cq-indigo">0%</p>
+            <p id="sumRatio" class="text-[11px] text-slate-400">0/4 Level</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-xs text-slate-500">Total Skor</p>
+            <p id="sumScore" class="font-display text-3xl font-bold text-cq-emerald">0</p>
+            <p class="text-[11px] text-slate-400">Maks 250 / level</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-xs text-slate-500">Total Bintang</p>
+            <p id="sumStars" class="font-display text-3xl font-bold text-cq-amber">0</p>
+            <p class="text-[11px] text-slate-400">Bintang terkumpul</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-xs text-slate-500">Daily Streak</p>
+            <p id="sumStreak" class="font-display text-3xl font-bold text-cq-orange">0 hari</p>
+            <p class="text-[11px] text-slate-400">Aktif berturut-turut</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-3">Reward Badges</h3>
+          <div id="badgeList" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-3">Daftar Level Misi Berjenjang (FR-02)</h3>
+          <div id="levelGrid" class="grid md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Playground -->
+      <div id="tab-playground" class="tabPanel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 id="pgTitle" class="font-display text-xl font-bold">Pilih Level</h3>
+              <p id="pgDesc" class="text-sm text-slate-500"></p>
+            </div>
+            <div class="flex gap-2">
+              <button id="pgHintBtn" class="px-3.5 py-2 rounded-xl bg-cq-amber-soft text-amber-700 font-bold text-xs hover:bg-amber-100">Petunjuk (Hint)</button>
+              <button id="pgResetBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200">Reset</button>
+              <button id="pgRunBtn" class="px-4 py-2 rounded-xl bg-cq-emerald text-white font-bold text-xs hover:bg-emerald-600">Jalankan &#9654;</button>
+            </div>
+          </div>
+
+          <p id="pgHintBox" class="hidden mb-4 p-3 rounded-xl bg-cq-amber-soft border border-amber-200 text-amber-800 text-xs font-medium"></p>
+
+          <div class="grid lg:grid-cols-2 gap-5">
+            <!-- Blockly-style Workspace -->
+            <div class="space-y-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Palet Blok (Adaptasi BlocklySandbox.jsx Kawan)</p>
+                <div id="blockPalette" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 min-h-[170px]">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs font-bold text-slate-500">Workspace Susunan Blok</span>
+                  <span id="blockCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200">0 blok</span>
+                </div>
+                <div id="blockQueue" class="flex flex-col gap-1.5"></div>
+              </div>
+              <div id="pgStatus" class="p-3 rounded-xl bg-cq-indigo-soft text-cq-indigo text-xs font-semibold">
+                Siap dijalankan! Susun blok perintah lalu klik Jalankan.
+              </div>
+            </div>
+
+            <!-- Canvas 2D Simulation -->
+            <div class="flex flex-col items-center justify-center bg-slate-900 rounded-2xl p-4">
+              <canvas id="gameCanvas" width="350" height="350" class="rounded-xl bg-slate-800 max-w-full"></canvas>
+              <p class="text-[11px] text-slate-300 mt-2">Biru = Karakter &nbsp;|&nbsp; Kuning = Target Bintang &nbsp;|&nbsp; Merah = Rintangan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Leaderboard -->
+      <div id="tab-leaderboard" class="tabPanel hidden bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-lg font-bold">Leaderboard Dinamis (FR-08)</h3>
+          <div class="flex gap-2 text-xs">
+            <button onclick="loadLeaderboard('weekly')" class="lbBtn px-3 py-1.5 rounded-lg bg-slate-100 font-bold" data-p="weekly">Mingguan</button>
+            <button onclick="loadLeaderboard('monthly')" class="lbBtn px-3 py-1.5 rounded-lg bg-slate-100 font-bold" data-p="monthly">Bulanan</button>
+            <button onclick="loadLeaderboard('all')" class="lbBtn px-3 py-1.5 rounded-lg bg-cq-indigo text-white font-bold" data-p="all">Semua Waktu</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr><th class="py-2">Rank</th><th>Nama</th><th>Peran</th><th>Skor</th><th>Bintang</th><th>Streak</th></tr>
+            </thead>
+            <tbody id="lbBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Data Repo Kawan -->
+      <div id="tab-kawan" class="tabPanel hidden grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-1">frontend/src/quests/levels.json</h3>
+          <p class="text-xs text-slate-500 mb-3">Dibaca live melalui <code>GET /api/quests-file</code></p>
+          <pre id="kawanJson" class="bg-slate-900 text-emerald-300 text-xs p-3 rounded-xl overflow-auto max-h-96"></pre>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-1">testing_dan_kurikulum.md</h3>
+          <p class="text-xs text-slate-500 mb-3">Dibaca live melalui <code>GET /api/kurikulum-file</code></p>
+          <pre id="kawanMd" class="bg-slate-50 text-slate-700 border border-slate-200 text-xs p-3 rounded-xl overflow-auto max-h-96 whitespace-pre-wrap"></pre>
+        </div>
+      </div>
+
+      <!-- Tab: Fasilitator -->
+      <div id="tab-facilitator" class="tabPanel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-3">Pemantauan Siswa Binaan (FR-09)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                <tr><th class="py-2">Nama</th><th>Peran</th><th>Progres</th><th>Status</th><th>Skor</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="facBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="facDetail" class="hidden bg-white rounded-2xl p-5 border border-slate-200"></div>
+      </div>
+
+      <!-- Tab: Admin -->
+      <div id="tab-admin" class="tabPanel hidden grid lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-3">Tambah Level Baru (FR-10)</h3>
+          <form id="adminForm" class="space-y-2.5 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="admNum" type="number" min="1" placeholder="No. Level (mis. 5)" required class="px-3 py-2 border rounded-xl" />
+              <input id="admTopic" type="text" placeholder="Topik (mis. Variabel)" required class="px-3 py-2 border rounded-xl" />
+            </div>
+            <input id="admTitle" type="text" placeholder="Judul (mis. Level 5: Variabel)" required class="w-full px-3 py-2 border rounded-xl" />
+            <textarea id="admDesc" placeholder="Deskripsi misi" required class="w-full px-3 py-2 border rounded-xl"></textarea>
+            <textarea id="admHint" placeholder="Teks petunjuk (hint)" required class="w-full px-3 py-2 border rounded-xl"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-cq-orange text-white font-bold hover:bg-orange-600">Simpan Level</button>
+          </form>
+          <p id="admMsg" class="text-xs font-semibold mt-2"></p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <h3 class="font-display text-lg font-bold mb-3">Daftar Level di Server</h3>
+          <div id="admList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const BLOCK_META = {
+      move_forward: { label: 'Maju 1 Petak', color: 'bg-cq-indigo text-white' },
+      turn_left: { label: 'Belok Kiri', color: 'bg-sky-500 text-white' },
+      turn_right: { label: 'Belok Kanan', color: 'bg-sky-600 text-white' },
+      jump: { label: 'Lompat (2 Petak)', color: 'bg-cq-orange text-white' },
+      repeat_2: { label: 'Ulangi Maju 2x', color: 'bg-amber-500 text-white' },
+      repeat_4: { label: 'Ulangi Maju 4x', color: 'bg-amber-600 text-white' },
+      if_blocked_turn_right: { label: 'Jika Terhalang -> Belok Kanan', color: 'bg-purple-600 text-white' },
+      call_fn: { label: 'Fungsi: jalanTepi (Maju 3x)', color: 'bg-emerald-600 text-white' }
+    };
+
+    const DIRS = ['N', 'E', 'S', 'W'];
+    const DELTA = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
+    let token = localStorage.getItem('cq_token') || '';
+    let currentUser = null;
+    let levels = [];
+    let activeLevel = null;
+    let queue = [];
+    let simState = null;
+    let running = false;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function checkHealth() {
+      try {
+        const h = await api('/api/health');
+        const el = document.getElementById('healthBadge');
+        el.textContent = `DB: ${h.storage_mode} | UI Rendra: ${h.rendra_ui_found ? 'OK' : '-'} | Kawan: ${h.kawan_levels_found ? 'OK' : '-'}`;
+        el.className = 'px-2.5 py-1 rounded-full bg-cq-emerald-soft text-emerald-700 font-bold';
+      } catch {
+        const el = document.getElementById('healthBadge');
+        el.textContent = 'Server Offline';
+        el.className = 'px-2.5 py-1 rounded-full bg-cq-red-soft text-cq-red font-bold';
+      }
+    }
+
+    async function quickLogin(identifier, password) {
+      document.getElementById('loginId').value = identifier;
+      document.getElementById('loginPw').value = password;
+      await doLogin(identifier, password);
+    }
+
+    async function doLogin(identifier, password) {
+      document.getElementById('authMsg').textContent = '';
+      try {
+        const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) });
+        token = res.token;
+        localStorage.setItem('cq_token', token);
+        currentUser = res.user;
+        enterApp();
+      } catch (err) {
+        document.getElementById('authMsg').textContent = err.message;
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      doLogin(document.getElementById('loginId').value.trim(), document.getElementById('loginPw').value);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      token = ''; currentUser = null;
+      localStorage.removeItem('cq_token');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('userPill').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+    });
+
+    async function enterApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      const pill = document.getElementById('userPill');
+      pill.textContent = `${currentUser.full_name} (${currentUser.role})`;
+      pill.classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      document.getElementById('tabFacBtn').classList.toggle('hidden', !['fasilitator', 'admin'].includes(currentUser.role));
+      document.getElementById('tabAdminBtn').classList.toggle('hidden', currentUser.role !== 'admin');
+
+      await Promise.all([loadDashboard(), loadLevels(), loadLeaderboard('all'), loadKawanRepo()]);
+      if (['fasilitator', 'admin'].includes(currentUser.role)) loadFacilitator();
+      if (currentUser.role === 'admin') loadAdminLevels();
+      switchTab('dashboard');
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tabPanel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${name}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tabBtn').forEach((b) => {
+        const active = b.dataset.tab === name;
+        b.className = b.className.replace(/bg-cq-indigo text-white|bg-white text-slate-600 border border-slate-200/g, '').trim();
+        b.classList.add(...(active ? ['bg-cq-indigo', 'text-white'] : ['bg-white', 'text-slate-600', 'border', 'border-slate-200']));
+      });
+    }
+    document.querySelectorAll('.tabBtn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadDashboard() {
+      const r = await api('/api/dashboard/student');
+      const s = r.data.summary;
+      document.getElementById('sumPercent').textContent = `${s.progress_percent}%`;
+      document.getElementById('sumRatio').textContent = `${s.levels_completed}/${s.total_levels} Level`;
+      document.getElementById('sumScore').textContent = s.total_score;
+      document.getElementById('sumStars').textContent = s.total_stars;
+      document.getElementById('sumStreak').textContent = `${s.current_streak} hari`;
+      const bl = document.getElementById('badgeList');
+      bl.innerHTML = r.data.badges.length
+        ? r.data.badges.map((b) => `<span class="px-3 py-1.5 rounded-full bg-cq-amber-soft text-amber-800 border border-amber-200 font-bold">&#127942; ${esc(b.name)}</span>`).join('')
+        : '<span class="text-slate-400">Belum ada badge. Selesaikan level pertamamu!</span>';
+    }
+
+    async function loadLevels() {
+      const r = await api('/api/levels');
+      levels = r.data;
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = levels.map((l) => {
+        const stars = '★'.repeat(l.best_stars) + '☆'.repeat(3 - l.best_stars);
+        const locked = !l.is_unlocked;
+        return `
+          <div class="p-4 rounded-2xl border ${locked ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-indigo-200'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-bold text-cq-indigo uppercase">${esc(l.topic)}</span>
+                <span class="text-amber-500 font-bold">${stars}</span>
+              </div>
+              <h4 class="font-display font-bold text-slate-900">${esc(l.title)}</h4>
+              <p class="text-xs text-slate-500 mt-1">${esc(l.description)}</p>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+              <span class="text-[11px] font-bold text-slate-500">Skor: ${l.best_score}/${l.max_score}</span>
+              ${locked
+                ? '<span class="text-[11px] font-bold text-slate-400">&#128274; Terkunci</span>'
+                : `<button onclick="openLevel(${l.id})" class="px-3 py-1.5 rounded-lg bg-cq-indigo text-white text-xs font-bold hover:bg-indigo-700">Mainkan</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openLevel(id) {
+      const lvl = levels.find((x) => x.id === id);
+      if (!lvl) return;
+      activeLevel = lvl;
+      queue = [];
+      document.getElementById('pgTitle').textContent = lvl.title;
+      document.getElementById('pgDesc').textContent = `${lvl.description} (Target optimal: ≤ ${lvl.optimal_blocks} blok untuk 3 bintang)`;
+      document.getElementById('pgHintBox').classList.add('hidden');
+      const avail = lvl.available_blocks || ['move_forward', 'turn_left', 'turn_right', 'jump'];
+      document.getElementById('blockPalette').innerHTML = avail.map((b) => {
+        const m = BLOCK_META[b] || { label: b, color: 'bg-slate-600 text-white' };
+        return `<button onclick="addBlock('${b}')" class="px-3 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 ${m.color}">+ ${esc(m.label)}</button>`;
+      }).join('');
+      resetSim();
+      renderQueue();
+      switchTab('playground');
+    }
+
+    function addBlock(b) {
+      if (running || !activeLevel) return;
+      queue.push(b);
+      renderQueue();
+      setPgStatus(`Blok "${(BLOCK_META[b]?.label || b)}" ditambahkan ke workspace.`);
+    }
+
+    function removeBlock(i) {
+      if (running) return;
+      queue.splice(i, 1);
+      renderQueue();
+    }
+
+    function renderQueue() {
+      document.getElementById('blockCount').textContent = `${queue.length} blok`;
+      const q = document.getElementById('blockQueue');
+      q.innerHTML = queue.length
+        ? queue.map((b, i) => {
+            const m = BLOCK_META[b] || { label: b, color: 'bg-slate-600 text-white' };
+            return `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-bold ${m.color}">
+              <span>${i + 1}. ${esc(m.label)}</span>
+              <button onclick="removeBlock(${i})" class="opacity-80 hover:opacity-100">&times;</button>
+            </div>`;
+          }).join('')
+        : '<p class="text-xs text-slate-400">Klik blok di atas untuk mulai menyusun logika...</p>';
+    }
+
+    function setPgStatus(msg, tone = 'indigo') {
+      const el = document.getElementById('pgStatus');
+      const map = {
+        indigo: 'bg-cq-indigo-soft text-cq-indigo',
+        green: 'bg-cq-emerald-soft text-emerald-700',
+        red: 'bg-cq-red-soft text-cq-red'
+      };
+      el.className = `p-3 rounded-xl text-xs font-semibold ${map[tone] || map.indigo}`;
+      el.textContent = msg;
+    }
+
+    function resetSim() {
+      const cfg = activeLevel?.config_json || { gridSize: { rows: 5, cols: 5 }, start: { x: 0, y: 2, dir: 'E' }, goal: { x: 3, y: 2 }, obstacles: [] };
+      simState = {
+        rows: cfg.gridSize?.rows || 5,
+        cols: cfg.gridSize?.cols || 5,
+        x: cfg.start?.x ?? 0,
+        y: cfg.start?.y ?? 0,
+        dir: cfg.start?.dir || 'E',
+        goal: cfg.goal || { x: 3, y: 2 },
+        obstacles: cfg.obstacles || []
+      };
+      drawGrid();
+    }
+
+    function isBlocked(x, y) {
+      if (x < 0 || y < 0 || x >= simState.cols || y >= simState.rows) return true;
+      return simState.obstacles.some(([ox, oy]) => ox === x && oy === y);
+    }
+
+    function drawGrid() {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const cellW = canvas.width / simState.cols;
+      const cellH = canvas.height / simState.rows;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < simState.rows; y++) {
+        for (let x = 0; x < simState.cols; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#1E293B' : '#0F172A';
+          ctx.fillRect(x * cellW, y * cellH, cellW, cellH);
+          ctx.strokeStyle = '#334155';
+          ctx.strokeRect(x * cellW, y * cellH, cellW, cellH);
+        }
+      }
+
+      // Obstacles
+      ctx.fillStyle = '#EF4444';
+      simState.obstacles.forEach(([ox, oy]) => {
+        ctx.fillRect(ox * cellW + 6, oy * cellH + 6, cellW - 12, cellH - 12);
+      });
+
+      // Goal (Star circle)
+      const gx = simState.goal.x * cellW + cellW / 2;
+      const gy = simState.goal.y * cellH + cellH / 2;
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(gx, gy, Math.min(cellW, cellH) * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Player triangle showing direction
+      const px = simState.x * cellW + cellW / 2;
+      const py = simState.y * cellH + cellH / 2;
+      const r = Math.min(cellW, cellH) * 0.32;
+      const angle = { E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 }[simState.dir] || 0;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(-r * 0.8, -r * 0.7);
+      ctx.lineTo(-r * 0.8, r * 0.7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function runSimulation() {
+      if (!activeLevel || running) return;
+      if (queue.length === 0) { setPgStatus('Tambahkan minimal 1 blok sebelum menekan Jalankan.', 'red'); return; }
+      running = true;
+      resetSim();
+      let hitWall = false;
+
+      const stepForward = () => {
+        const [dx, dy] = DELTA[simState.dir];
+        const nx = simState.x + dx, ny = simState.y + dy;
+        if (isBlocked(nx, ny)) { hitWall = true; return false; }
+        simState.x = nx; simState.y = ny; drawGrid(); return true;
+      };
+
+      for (const blk of queue) {
+        if (hitWall) break;
+        if (blk === 'move_forward') { stepForward(); await sleep(220); }
+        else if (blk === 'turn_right') { simState.dir = DIRS[(DIRS.indexOf(simState.dir) + 1) % 4]; drawGrid(); await sleep(180); }
+        else if (blk === 'turn_left') { simState.dir = DIRS[(DIRS.indexOf(simState.dir) + 3) % 4]; drawGrid(); await sleep(180); }
+        else if (blk === 'jump') {
+          const [dx, dy] = DELTA[simState.dir];
+          const nx = simState.x + dx * 2, ny = simState.y + dy * 2;
+          if (isBlocked(nx, ny)) { hitWall = true; break; }
+          simState.x = nx; simState.y = ny; drawGrid(); await sleep(280);
+        }
+        else if (blk === 'repeat_2') { for (let i = 0; i < 2 && !hitWall; i++) { stepForward(); await sleep(200); } }
+        else if (blk === 'repeat_4') { for (let i = 0; i < 4 && !hitWall; i++) { stepForward(); await sleep(180); } }
+        else if (blk === 'call_fn') { for (let i = 0; i < 3 && !hitWall; i++) { stepForward(); await sleep(180); } }
+        else if (blk === 'if_blocked_turn_right') {
+          const [dx, dy] = DELTA[simState.dir];
+          if (isBlocked(simState.x + dx, simState.y + dy)) {
+            simState.dir = DIRS[(DIRS.indexOf(simState.dir) + 1) % 4]; drawGrid(); await sleep(200);
+          }
+        }
+      }
+
+      const won = !hitWall && simState.x === simState.goal.x && simState.y === simState.goal.y;
+      try {
+        const res = await api('/api/progress/submit', {
+          method: 'POST',
+          body: JSON.stringify({ level_id: activeLevel.id, completed: won, blocks_used: queue.length })
+        });
+        if (won) {
+          const d = res.data;
+          const badgeTxt = d.newly_earned_badges.length ? ` | Badge Baru: ${d.newly_earned_badges.map((b) => b.name).join(', ')}` : '';
+          setPgStatus(`Level Selesai! ${'★'.repeat(d.stars_this_attempt)} | Skor percobaan: ${d.score_this_attempt} | Total skor: ${d.total_score}${badgeTxt}`, 'green');
+        } else {
+          setPgStatus(hitWall ? 'Ups, karakter menabrak rintangan atau tepi! Klik Reset lalu coba lagi.' : 'Belum mencapai bintang kuning! Cek kembali urutan blokmu.', 'red');
+        }
+        await Promise.all([loadDashboard(), loadLevels(), loadLeaderboard('all')]);
+      } catch (err) {
+        setPgStatus(err.message, 'red');
+      } finally {
+        running = false;
+      }
+    }
+
+    document.getElementById('pgRunBtn').addEventListener('click', runSimulation);
+    document.getElementById('pgResetBtn').addEventListener('click', () => { resetSim(); setPgStatus('Arena di-reset ke posisi awal.'); });
+    document.getElementById('pgHintBtn').addEventListener('click', async () => {
+      if (!activeLevel) return;
+      const box = document.getElementById('pgHintBox');
+      try {
+        const r = await api(`/api/levels/${activeLevel.id}/hint`);
+        box.textContent = `Petunjuk: ${r.data.hint}`;
+        box.classList.remove('hidden');
+      } catch (e) { box.textContent = e.message; box.classList.remove('hidden'); }
+    });
+
+    async function loadLeaderboard(period) {
+      document.querySelectorAll('.lbBtn').forEach((b) => {
+        const act = b.dataset.p === period;
+        b.className = `lbBtn px-3 py-1.5 rounded-lg font-bold ${act ? 'bg-cq-indigo text-white' : 'bg-slate-100 text-slate-600'}`;
+      });
+      const r = await api(`/api/leaderboard?period=${period}`);
+      document.getElementById('lbBody').innerHTML = r.data.map((row) => `
+        <tr>
+          <td class="py-2 font-bold">#${row.rank}</td>
+          <td class="font-semibold">${esc(row.full_name)}</td>
+          <td class="text-xs text-slate-500">${esc(row.role)}</td>
+          <td class="font-bold text-cq-indigo">${row.score}</td>
+          <td class="text-amber-500 font-bold">${row.stars} &#9733;</td>
+          <td class="text-cq-orange font-bold">${row.current_streak}d</td>
+        </tr>`).join('');
+    }
+
+    async function loadKawanRepo() {
+      try {
+        const j = await api('/api/quests-file');
+        document.getElementById('kawanJson').textContent = JSON.stringify(j.data, null, 2);
+      } catch (e) {
+        document.getElementById('kawanJson').textContent = e.message;
+      }
+      try {
+        const m = await api('/api/kurikulum-file');
+        document.getElementById('kawanMd').textContent = m.content;
+      } catch (e) {
+        document.getElementById('kawanMd').textContent = e.message;
+      }
+    }
+
+    async function loadFacilitator() {
+      const r = await api('/api/facilitator/students');
+      document.getElementById('facBody').innerHTML = r.data.map((s) => `
+        <tr>
+          <td class="py-2 font-semibold">${esc(s.full_name)}</td>
+          <td class="text-xs text-slate-500">${esc(s.role)}</td>
+          <td class="font-bold text-cq-indigo">${s.progress_percent}%</td>
+          <td class="text-xs">${esc(s.status_label)}</td>
+          <td class="font-bold">${s.total_score}</td>
+          <td><button onclick="viewStudent(${s.id})" class="px-2.5 py-1 rounded-lg bg-cq-indigo-soft text-cq-indigo text-xs font-bold">Analisis</button></td>
+        </tr>`).join('');
+    }
+
+    async function viewStudent(id) {
+      const r = await api(`/api/facilitator/students/${id}`);
+      const d = document.getElementById('facDetail');
+      d.classList.remove('hidden');
+      d.innerHTML = `<h4 class="font-display font-bold text-lg mb-2">Analisis Logika: ${esc(r.data.student.full_name)}</h4>
+        <div class="grid md:grid-cols-2 gap-2 text-xs">${r.data.topic_analysis.map((t) => `
+          <div class="p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+            <div><p class="font-bold">${esc(t.title)}</p><p class="text-slate-500">Topik: ${esc(t.topic)} | Percobaan: ${t.attempts}</p></div>
+            <span class="px-2 py-1 rounded-full bg-slate-100 font-bold">${esc(t.mastery)}</span>
+          </div>`).join('')}</div>`;
+    }
+
+    async function loadAdminLevels() {
+      const r = await api('/api/admin/levels');
+      document.getElementById('admList').innerHTML = r.data.map((l) => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold">${esc(l.title)} ${l.is_active ? '<span class="text-emerald-600">(Aktif)</span>' : '<span class="text-slate-400">(Nonaktif)</span>'}</p>
+            <p class="text-slate-500">${esc(l.topic)} | Maks ${l.max_score} poin</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="toggleLevel(${l.id}, ${!l.is_active})" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold">${l.is_active ? 'Nonaktif' : 'Aktifkan'}</button>
+            <button onclick="delLevel(${l.id})" class="px-2.5 py-1 rounded-lg bg-cq-red-soft text-cq-red font-bold">Hapus</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function toggleLevel(id, active) {
+      await api(`/api/admin/levels/${id}/status`, { method: 'PATCH', body: JSON.stringify({ is_active: active }) });
+      loadAdminLevels(); loadLevels();
+    }
+
+    async function delLevel(id) {
+      await api(`/api/admin/levels/${id}`, { method: 'DELETE' });
+      loadAdminLevels(); loadLevels();
+    }
+
+    document.getElementById('adminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('admMsg');
+      try {
+        await api('/api/admin/levels', {
+          method: 'POST',
+          body: JSON.stringify({
+            level_number: Number(document.getElementById('admNum').value),
+            title: document.getElementById('admTitle').value,
+            topic: document.getElementById('admTopic').value,
+            description: document.getElementById('admDesc').value,
+            hint_text: document.getElementById('admHint').value
+          })
+        });
+        msg.textContent = 'Level berhasil ditambahkan!';
+        msg.className = 'text-xs font-semibold mt-2 text-emerald-600';
+        e.target.reset();
+        loadAdminLevels(); loadLevels();
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.className = 'text-xs font-semibold mt-2 text-cq-red';
+      }
+    });
+
+    (async function boot() {
+      await checkHealth();
+      if (token) {
+        try {
+          const me = await api('/api/auth/me');
+          currentUser = me.user;
+          enterApp();
+        } catch {
+          token = ''; localStorage.removeItem('cq_token');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
