@@ -38,7 +38,7 @@ const makeSlug = (num, title) =>
 
 // Root '/': kirim index.html Rendra + sisip tombol melayang ke /integrasi tanpa mengedit file Git Rendra
 app.get('/', (_req, res) => {
-  const rendraIndex = path.join(repoRoot, 'index.html');
+  const rendraIndex = path.join(repoRoot, 'frontend', 'src', 'index.html');
   const bridgePage = path.join(repoRoot, 'frontend/integrasi.html');
   if (!fs.existsSync(rendraIndex)) {
     return fs.existsSync(bridgePage)
@@ -128,7 +128,7 @@ app.get('/api/health', (_req, res) => {
     service: 'CodingQuest REST API & Integrator',
     storage_mode: getStorageMode(),
     firebase_realtime: isFirebaseEnabled(),
-    rendra_ui_found: fs.existsSync(path.join(repoRoot, 'index.html')),
+    rendra_ui_found: fs.existsSync(path.join(repoRoot, 'frontend', 'src', 'index.html')),
     kawan_levels_found: fs.existsSync(path.join(repoRoot, 'frontend/src/quests/levels.json')),
     kawan_blockly_found: fs.existsSync(path.join(repoRoot, 'frontend/src/blockly/BlocklySandbox.jsx')),
     timestamp: new Date().toISOString()
