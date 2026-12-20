@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodingQuest — Design System & Prototipe Interaktif</title>
+  <!-- Google Fonts: Fredoka (Judul/Skor) & Plus Jakarta Sans (Teks UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cq: {
+              indigo: '#4F46E5',
+              'indigo-soft': '#EEF2FF',
+              emerald: '#10B981',
+              'emerald-soft': '#ECFDF5',
+              amber: '#F59E0B',
+              'amber-soft': '#FFFBEB',
+              orange: '#F97316',
+              'orange-soft': '#FFF7ED',
+              sky: '#0EA5E9',
+              red: '#EF4444',
+              'red-soft': '#FEF2F2',
+              bg: '#F8FAFC',
+              card: '#FFFFFF',
+              border: '#E2E8F0',
+              text: '#0F172A',
+              muted: '#475569',
+            },
+            blk: {
+              motion: '#3B82F6',
+              looks: '#8B5CF6',
+              events: '#F59E0B',
+              control: '#F97316',
+              operators: '#10B981',
+              variables: '#EC4899',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Efek tactile 3D tipis untuk tombol ramah anak */
+    .btn-3d {
+      min-height: 44px;
+      min-width: 44px;
+      border-radius: 14px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-indigo {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #3730A3;
+    }
+    .btn-indigo:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-indigo:active:not(:disabled) { box-shadow: 0 2px 0 #3730A3; }
+
+    .btn-emerald {
+      background-color: #10B981;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #047857;
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 2px 0 #047857; }
+
+    .btn-amber {
+      background-color: #F59E0B;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #B45309;
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-amber:active:not(:disabled) { box-shadow: 0 2px 0 #B45309; }
+
+    .btn-red {
+      background-color: #EF4444;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #B91C1C;
+    }
+    .btn-red:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-red:active:not(:disabled) { box-shadow: 0 2px 0 #B91C1C; }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+    .btn-secondary:hover:not(:disabled) { background-color: #F1F5F9; }
+    .btn-secondary:active:not(:disabled) { box-shadow: 0 1px 0 #CBD5E1; }
+
+    /* Animasi mengambang untuk ilustrasi Hero */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 4.2s ease-in-out 0.6s infinite; }
+
+    /* Animasi pop untuk bintang hasil permainan */
+    @keyframes starPop {
+      0% { transform: scale(0.4) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .star-pop { animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Gaya blok puzzle ala Blockly */
+    .blockly-chip {
+      position: relative;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18), 0 2px 4px rgba(15,23,42,0.08);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .blockly-chip:hover {
+      filter: brightness(1.06);
+      transform: translateX(2px);
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Hide screen */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Grid simulasi */
+    .sim-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-cq-bg text-cq-text min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       NAVIGASI PROTOTIPE ATAS (Bisa disembunyikan / Mode Presentasi)
+  ========================================================== -->
+  <div id="protoBar" class="sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-700 transition-all duration-200">
+    <div class="max-w-[1440px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500 font-display font-bold text-sm">CQ</span>
+        <span class="text-xs font-semibold tracking-wide text-slate-200 hidden sm:inline">Prototipe Figma • 1280×720</span>
+      </div>
+      <nav id="protoNav" class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 max-w-full" aria-label="Navigasi Layar Prototipe">
+        <button data-screen="design-system" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition bg-indigo-600 text-white">1. Design System</button>
+        <button data-screen="landing" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">2. Landing Page</button>
+        <button data-screen="auth" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">3. Login / Register</button>
+        <button data-screen="student-dashboard" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">4. Dashboard Siswa</button>
+        <button data-screen="playground" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">5. Coding Playground</button>
+        <button data-screen="leaderboard" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">6. Leaderboard</button>
+        <button data-screen="facilitator" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">7. Dashboard Fasilitator</button>
+        <button data-screen="admin" class="proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">8. Panel Admin</button>
+      </nav>
+      <button id="togglePresentBtn" class="px-3 min-h-[36px] rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 whitespace-nowrap shrink-0 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        Mode Presentasi
+      </button>
+    </div>
+  </div>
+
+  <!-- Tombol kecil untuk memunculkan kembali bilah navigasi saat Mode Presentasi -->
+  <button id="restoreProtoBtn" class="hidden fixed bottom-4 right-4 z-50 px-3.5 min-h-[44px] rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg border border-slate-700 hover:bg-slate-800 flex items-center gap-2">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    Tampilkan Navigasi Prototipe
+  </button>
+
+  <!-- Toast Notifikasi Global -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2 border border-slate-700">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastText">Tersalin!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN CONTAINER (Seluruh 8 Layar)
+  ========================================================== -->
+  <main class="flex-1 w-full">
+
+    <!-- -------------------------------------------------------
+         LAYAR 1: DESIGN SYSTEM (Live Style Guide & Component Sheet)
+    -------------------------------------------------------- -->
+    <section id="screen-design-system" class="screen active max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
+      <div class="bg-white rounded-3xl border border-cq-border p-6 sm:p-8 shadow-sm mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cq-indigo-soft text-cq-indigo mb-3">
+            Referensi Figma • NFR-01 Ramah Anak (7–15 Thn)
+          </span>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-cq-text">CodingQuest Design System</h1>
+          <p class="text-cq-muted mt-1.5 max-w-2xl text-sm sm:text-base">
+            Panduan token warna, tipografi, grid 8pt, standar sentuh minimal <strong>44×44 px</strong>, serta komponen pakai ulang yang siap dipindahkan langsung ke kanvas Figma (resolusi desktop utama 1280×720 px).
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="goToScreen('landing')" class="btn-3d btn-indigo px-5 font-semibold text-sm flex items-center gap-2">
+            Lihat Landing Page
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button onclick="goToScreen('playground')" class="btn-3d btn-secondary px-4 font-semibold text-sm">
+            Coba Playground
+          </button>
+        </div>
+      </div>
+
+      <!-- Color Tokens -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-2xl font-bold">1. Color Tokens (Klik untuk Salin HEX)</h2>
+          <span class="text-xs font-semibold text-cq-muted bg-white px-3 py-1.5 rounded-lg border border-cq-border">Palet Kontras Tinggi</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3" id="brandColorsGrid">
+          <!-- Diisi via JS -->
+        </div>
+
+        <h3 class="font-display text-lg font-bold mt-6 mb-3">Warna 6 Kategori Blok Google Blockly</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="blocklyColorsGrid">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- Tipografi & Aturan Spacing -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-cq-border p-6 shadow-sm">
+          <h2 class="font-display text-2xl font-bold mb-4">2. Skala Tipografi</h2>
+          <div class="space-y-4 divide-y divide-cq-border">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-2 first:pt-0">
+              <span class="font-display text-4xl font-bold">Headline H1</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Fredoka Bold • 36px</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+              <span class="font-display text-2xl font-bold">Judul Bagian H2</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Fredoka Bold • 24px</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+              <span class="font-display text-xl font-semibold">Subjudul Kartu H3</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Fredoka Semibold • 20px</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+              <span class="text-base text-cq-text">Teks Body UI — Mudah dibaca untuk siswa SD dan SMP.</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Plus Jakarta Sans • 15–16px</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+              <span class="text-xs font-semibold text-cq-muted">Caption / Label Status / Helper Text</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Plus Jakarta Sans • 12px</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+              <span class="font-display text-3xl font-bold text-cq-indigo">250 XP</span>
+              <span class="text-xs font-semibold text-cq-muted bg-slate-100 px-2.5 py-1 rounded-md">Skor & Lencana • Fredoka 30px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-cq-border p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="font-display text-2xl font-bold mb-4">Aturan Layout & NFR-01</h2>
+            <ul class="space-y-3 text-sm text-cq-muted">
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-cq-indigo-soft text-cq-indigo font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">8</span>
+                <span><strong>Grid 8pt:</strong> Gunakan kelipatan 8px (8, 16, 24, 32px) untuk jarak antar komponen dan padding kartu.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-cq-emerald-soft text-cq-emerald font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">44</span>
+                <span><strong>Target Sentuh Min. 44×44 px:</strong> Semua tombol, tab, ikon aksi, dan blok kode mudah diklik mouse/layar sentuh.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-cq-amber-soft text-cq-amber font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">R</span>
+                <span><strong>Radius Sudut:</strong> 12px–16px untuk tombol/input, 20px–24px untuk kartu & modal agar terasa ramah anak.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-5 border-t border-cq-border">
+            <div class="text-xs font-bold text-cq-muted mb-2">Contoh Grid Spacing (px)</div>
+            <div class="flex items-end gap-2">
+              <div class="w-2 h-2 bg-cq-indigo rounded-sm" title="8px"></div>
+              <div class="w-4 h-4 bg-cq-indigo rounded-sm" title="16px"></div>
+              <div class="w-6 h-6 bg-cq-indigo rounded-md" title="24px"></div>
+              <div class="w-8 h-8 bg-cq-indigo rounded-md" title="32px"></div>
+              <div class="w-11 h-11 bg-cq-emerald rounded-xl flex items-center justify-center text-[10px] font-bold text-white" title="Min Tap 44x44px">44px</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Komponen Pakai Ulang -->
+      <div class="bg-white rounded-3xl border border-cq-border p-6 sm:p-8 shadow-sm space-y-8">
+        <div>
+          <h2 class="font-display text-2xl font-bold mb-1">3. Komponen Pakai Ulang (Live Showcase)</h2>
+          <p class="text-sm text-cq-muted">Semua tombol dan input sudah memenuhi tinggi minimal 44px dengan efek tactile shadow 3D.</p>
+        </div>
+
+        <!-- Button States -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Button States</h3>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn-3d btn-indigo px-5 font-semibold text-sm">Primary Action</button>
+            <button class="btn-3d btn-emerald px-5 font-semibold text-sm flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Jalankan
+            </button>
+            <button class="btn-3d btn-amber px-5 font-semibold text-sm flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+              Petunjuk
+            </button>
+            <button class="btn-3d btn-red px-5 font-semibold text-sm">Reset Arena</button>
+            <button class="btn-3d btn-secondary px-5 font-semibold text-sm">Secondary</button>
+            <button disabled class="btn-3d px-5 font-semibold text-sm bg-slate-200 text-slate-400 cursor-not-allowed">Disabled</button>
+          </div>
+        </div>
+
+        <!-- Input & Badges -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Input Form & Error State</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-cq-text mb-1.5">Email / Username</label>
+                <input type="text" value="nadia.putri@sekolah.id" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cq-red mb-1.5">Kata Sandi (Error State)</label>
+                <input type="password" value="123" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-red bg-cq-red-soft text-sm focus:outline-none" />
+                <p class="text-xs font-semibold text-cq-red mt-1">Kata sandi tidak sesuai. Silakan coba lagi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Badge Poin, Streak & Chip Blockly</h3>
+            <div class="flex flex-wrap gap-2.5 mb-4">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cq-orange-soft text-cq-orange font-display font-bold text-sm border border-orange-200">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 4 6 4 10a4 4 0 1 1-8 0c0-2 1-3 2-5-.5 2 .5 3 1.5 3 .5-2 0-5 .5-8z"/></svg>
+                7 Hari Streak
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cq-indigo-soft text-cq-indigo font-display font-bold text-sm border border-indigo-200">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                680 XP
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cq-emerald-soft text-cq-emerald font-bold text-xs border border-emerald-200">
+                ● Live Sync Firebase
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-motion">Motion</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-looks">Looks</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-events">Events</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-control">Control</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-operators">Operators</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blk-variables">Variables</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Quest 3 Varian -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Kartu Quest / Level (3 Varian)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Selesai -->
+            <div class="rounded-2xl border-2 border-emerald-200 bg-white p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-cq-emerald-soft text-cq-emerald text-xs font-bold">Level 1 • Selesai</span>
+                <span class="text-cq-amber text-base tracking-tight">★★★</span>
+              </div>
+              <h4 class="font-display text-lg font-bold">Logika Dasar</h4>
+              <p class="text-xs text-cq-muted mt-1 mb-4">Urutan perintah gerak maju dan belok.</p>
+              <button class="btn-3d btn-secondary w-full text-sm font-semibold">Main Lagi</button>
+            </div>
+            <!-- Terbuka -->
+            <div class="rounded-2xl border-2 border-indigo-300 bg-cq-indigo-soft/40 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-cq-indigo-soft text-cq-indigo text-xs font-bold">Level 3 • Aktif</span>
+                <span class="text-slate-300 text-base tracking-tight">☆☆☆</span>
+              </div>
+              <h4 class="font-display text-lg font-bold">Percabangan</h4>
+              <p class="text-xs text-cq-muted mt-1 mb-4">Gunakan blok jika-maka untuk rintangan.</p>
+              <button onclick="goToScreen('playground')" class="btn-3d btn-indigo w-full text-sm font-semibold">Mulai Level</button>
+            </div>
+            <!-- Terkunci -->
+            <div class="rounded-2xl border-2 border-cq-border bg-slate-50 p-5 opacity-75">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-xs font-bold">Level 4 • Terkunci</span>
+                <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <h4 class="font-display text-lg font-bold text-slate-600">Fungsi</h4>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Selesaikan Level 3 untuk membuka.</p>
+              <button disabled class="btn-3d w-full text-sm font-semibold bg-slate-200 text-slate-500 cursor-not-allowed">Terkunci</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris Tabel Peringkat & Pratinjau Modal -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Baris Tabel Peringkat</h3>
+            <div class="rounded-2xl border border-cq-border overflow-hidden">
+              <div class="flex items-center justify-between px-4 py-3 bg-cq-indigo-soft border-b border-indigo-100">
+                <div class="flex items-center gap-3">
+                  <span class="font-display font-bold text-cq-indigo w-6">#2</span>
+                  <div class="w-9 h-9 rounded-full bg-cq-indigo text-white font-display font-bold text-sm flex items-center justify-center">NP</div>
+                  <div>
+                    <div class="text-sm font-bold text-cq-text">Nadia Putri <span class="text-[11px] font-bold text-cq-indigo">(Kamu)</span></div>
+                    <div class="text-xs text-cq-muted">SMP • 7 Hari Streak</div>
+                  </div>
+                </div>
+                <span class="font-display font-bold text-cq-indigo">680 XP</span>
+              </div>
+              <div class="flex items-center justify-between px-4 py-3 bg-white">
+                <div class="flex items-center gap-3">
+                  <span class="font-display font-bold text-cq-muted w-6">#3</span>
+                  <div class="w-9 h-9 rounded-full bg-cq-sky text-white font-display font-bold text-sm flex items-center justify-center">BR</div>
+                  <div>
+                    <div class="text-sm font-bold text-cq-text">Bima Ramadhan</div>
+                    <div class="text-xs text-cq-muted">SD • 5 Hari Streak</div>
+                  </div>
+                </div>
+                <span class="font-display font-bold text-cq-text">610 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-cq-muted mb-3">Pratinjau Modal Hint & Hasil</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl border-2 border-amber-200 bg-cq-amber-soft p-4">
+                <div class="font-display font-bold text-amber-800 text-sm mb-1">💡 Petunjuk Misi</div>
+                <p class="text-xs text-amber-900/80 mb-3">Gunakan blok "ulangi" agar jumlah blok lebih hemat dan dapat 3 bintang!</p>
+                <button onclick="openModal('hintModal')" class="btn-3d btn-amber w-full text-xs font-bold">Buka Modal Hint</button>
+              </div>
+              <div class="rounded-2xl border-2 border-emerald-200 bg-cq-emerald-soft p-4">
+                <div class="font-display font-bold text-emerald-800 text-sm mb-1">🏆 Level Selesai!</div>
+                <p class="text-xs text-emerald-900/80 mb-3">Skor 250 poin • ★★★ • Badge baru "Master Logika".</p>
+                <button onclick="openModal('resultModal')" class="btn-3d btn-emerald w-full text-xs font-bold">Buka Modal Hasil</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 2: LANDING PAGE
+    -------------------------------------------------------- -->
+    <section id="screen-landing" class="screen">
+      <!-- Navbar -->
+      <header class="bg-white border-b border-cq-border">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-cq-indigo text-white flex items-center justify-center shadow-sm">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="10" height="7" rx="2"/><rect x="11" y="13" width="10" height="7" rx="2"/><path d="M8 11v2a2 2 0 0 0 2 2h1"/></svg>
+            </div>
+            <span class="font-display text-2xl font-bold text-cq-text">Coding<span class="text-cq-indigo">Quest</span></span>
+          </div>
+          <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-cq-muted">
+            <a href="#landing-fitur" class="hover:text-cq-indigo transition">Fitur</a>
+            <a href="#landing-level" class="hover:text-cq-indigo transition">Level</a>
+            <button onclick="goToScreen('facilitator')" class="hover:text-cq-indigo transition">Untuk Guru</button>
+          </nav>
+          <div class="flex items-center gap-2.5">
+            <button onclick="openAuthTab('login')" class="btn-3d btn-secondary px-4 text-sm font-semibold">Masuk</button>
+            <button onclick="openAuthTab('register')" class="btn-3d btn-indigo px-4 text-sm font-semibold hidden sm:inline-flex items-center">Daftar Gratis</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cq-indigo-soft text-cq-indigo text-xs font-bold">
+              🚀 Media Edukasi Siswa SD & SMP (7–15 Tahun)
+            </span>
+            <h1 class="font-display text-4xl sm:text-5xl font-bold leading-tight text-cq-text">
+              Belajar Coding Semudah <span class="text-cq-indigo">Menyusun Puzzle!</span>
+            </h1>
+            <p class="text-base sm:text-lg text-cq-muted leading-relaxed">
+              Latih <em>computational thinking</em> tanpa pusing menghafal sintaks. Cukup seret blok warna-warni, kumpulkan bintang &amp; <em>streak</em>, lalu pantau perkembanganmu langsung di peramban.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="openAuthTab('register')" class="btn-3d btn-indigo px-6 text-base font-semibold flex items-center gap-2">
+                Mulai Belajar Gratis
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+              <button onclick="goToScreen('playground')" class="btn-3d btn-emerald px-6 text-base font-semibold flex items-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Lihat Demo Playground
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-cq-muted">
+              <span class="flex items-center gap-1.5"><span class="text-cq-emerald">✓</span> Zero Installation</span>
+              <span class="flex items-center gap-1.5"><span class="text-cq-emerald">✓</span> Berbasis Google Blockly</span>
+              <span class="flex items-center gap-1.5"><span class="text-cq-emerald">✓</span> Dashboard Guru &amp; Ortu</span>
+            </div>
+          </div>
+
+          <!-- Ilustrasi Hero CSS Interaktif -->
+          <div class="lg:col-span-6 relative">
+            <div class="bg-white rounded-3xl border-2 border-cq-border p-6 shadow-lg relative overflow-hidden">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold text-cq-muted">Simulasi Blok Visual</span>
+                <span class="px-2.5 py-1 rounded-full bg-cq-emerald-soft text-cq-emerald text-xs font-bold">250 XP</span>
+              </div>
+              <div class="space-y-2.5 max-w-sm float-slow">
+                <div class="blockly-chip bg-blk-events">🏁 ketika tombol Jalankan diklik</div>
+                <div class="blockly-chip bg-blk-control ml-4">🔁 ulangi 3 kali</div>
+                <div class="blockly-chip bg-blk-motion ml-10">➡️ gerak maju 1 langkah</div>
+                <div class="blockly-chip bg-blk-looks ml-4">💬 katakan "Hore!" selama 2 dtk</div>
+              </div>
+              <div class="mt-6 flex items-center justify-between bg-cq-indigo-soft rounded-2xl p-4 float-delay">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-cq-indigo text-white flex items-center justify-center font-display font-bold text-lg">★</div>
+                  <div>
+                    <div class="font-display font-bold text-cq-text text-sm">Misi Selesai!</div>
+                    <div class="text-xs text-cq-muted">Efisiensi blok maksimal</div>
+                  </div>
+                </div>
+                <span class="text-cq-amber text-xl">★★★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Kartu Keunggulan -->
+        <div id="landing-fitur" class="mt-16">
+          <h2 class="font-display text-3xl font-bold text-center mb-8">Kenapa Belajar di CodingQuest?</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-3xl border border-cq-border p-6 shadow-sm">
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blk-motion flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M11 7h4v4M13 17H9v-4"/></svg>
+              </div>
+              <h3 class="font-display text-xl font-bold mb-2">Visual Block-Based</h3>
+              <p class="text-sm text-cq-muted leading-relaxed">Susun logika program secara <em>drag-and-drop</em> menggunakan Google Blockly tanpa takut salah ketik sintaks.</p>
+            </div>
+            <div class="bg-white rounded-3xl border border-cq-border p-6 shadow-sm">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-cq-amber flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+              </div>
+              <h3 class="font-display text-xl font-bold mb-2">Sistem Gamifikasi</h3>
+              <p class="text-sm text-cq-muted leading-relaxed">Kumpulkan skor hingga 250 poin per level, 1–3 bintang, <em>reward badge</em>, <em>daily streak</em>, dan panjat <em>Leaderboard</em>.</p>
+            </div>
+            <div class="bg-white rounded-3xl border border-cq-border p-6 shadow-sm">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-cq-emerald flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+              </div>
+              <h3 class="font-display text-xl font-bold mb-2">Pantauan Fasilitator</h3>
+              <p class="text-sm text-cq-muted leading-relaxed">Guru TIK &amp; orang tua dapat memantau progres level serta topik logika yang butuh pendampingan secara <em>real-time</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pratinjau 4 Level Kurikulum -->
+        <div id="landing-level" class="mt-16">
+          <div class="text-center mb-8">
+            <h2 class="font-display text-3xl font-bold">4 Level Kurikulum Berjenjang</h2>
+            <p class="text-sm text-cq-muted mt-1">Dari pengenalan urutan sederhana untuk SD hingga fungsi untuk SMP.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border-2 border-blue-200 p-5">
+              <span class="text-xs font-bold text-blk-motion">LEVEL 1</span>
+              <h3 class="font-display text-lg font-bold mt-1">Logika Dasar</h3>
+              <p class="text-xs text-cq-muted mt-1">Urutan langkah maju, belok, dan mencapai target bendera.</p>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-orange-200 p-5">
+              <span class="text-xs font-bold text-blk-control">LEVEL 2</span>
+              <h3 class="font-display text-lg font-bold mt-1">Perulangan</h3>
+              <p class="text-xs text-cq-muted mt-1">Gunakan blok loop agar kode lebih singkat dan efisien.</p>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-purple-200 p-5">
+              <span class="text-xs font-bold text-blk-looks">LEVEL 3</span>
+              <h3 class="font-display text-lg font-bold mt-1">Percabangan</h3>
+              <p class="text-xs text-cq-muted mt-1">Ambil keputusan cerdas saat menghadapi rintangan batu.</p>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-emerald-200 p-5">
+              <span class="text-xs font-bold text-blk-operators">LEVEL 4</span>
+              <h3 class="font-display text-lg font-bold mt-1">Fungsi</h3>
+              <p class="text-xs text-cq-muted mt-1">Bungkus pola perintah menjadi fungsi pakai ulang.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="bg-white border-t border-cq-border py-6 mt-8">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cq-muted">
+          <span class="font-semibold">© 2026 CodingQuest — Kelompok 3 Informatika UISI</span>
+          <span>Referensi Prototipe Interaktif • Desain Figma</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 3: LOGIN & REGISTER
+    -------------------------------------------------------- -->
+    <section id="screen-auth" class="screen">
+      <div class="min-h-[calc(100vh-56px)] max-w-[1160px] mx-auto px-4 sm:px-6 py-8 flex items-center justify-center">
+        <div class="w-full bg-white rounded-3xl border border-cq-border shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Kolom Kiri: Panel Ilustrasi Indigo -->
+          <div class="lg:col-span-5 bg-cq-indigo text-white p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2.5 mb-8">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="10" height="7" rx="2"/><rect x="11" y="13" width="10" height="7" rx="2"/><path d="M8 11v2a2 2 0 0 0 2 2h1"/></svg>
+                </div>
+                <span class="font-display text-2xl font-bold">CodingQuest</span>
+              </div>
+              <h2 class="font-display text-3xl font-bold leading-snug mb-3">Siap Menjadi Jagoan Logika Hari Ini?</h2>
+              <p class="text-indigo-100 text-sm leading-relaxed">Masuk untuk menyimpan progres level, mengumpulkan <em>reward badge</em>, dan bersaing sehat di papan peringkat kelas.</p>
+            </div>
+            <div class="space-y-3 mt-8">
+              <div class="bg-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+                <span class="text-xl">🔥</span>
+                <div class="text-xs"><strong class="block text-white text-sm">Progres Tersimpan Otomatis</strong><span class="text-indigo-100">Streak harian &amp; bintang aman di server.</span></div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+                <span class="text-xl">🛡️</span>
+                <div class="text-xs"><strong class="block text-white text-sm">Aman untuk Anak (NFR-04)</strong><span class="text-indigo-100">Tanpa iklan &amp; tanpa obrolan bebas.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Form -->
+          <div class="lg:col-span-7 p-6 sm:p-10">
+            <!-- Tab Masuk / Daftar -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+              <button id="authTabLogin" onclick="switchAuthTab('login')" class="min-h-[44px] rounded-xl text-sm font-bold bg-white text-cq-indigo shadow-sm transition">Masuk</button>
+              <button id="authTabRegister" onclick="switchAuthTab('register')" class="min-h-[44px] rounded-xl text-sm font-bold text-cq-muted hover:text-cq-text transition">Daftar</button>
+            </div>
+
+            <!-- Banner Error State -->
+            <div id="authErrorBanner" class="hidden mb-5 p-3.5 rounded-xl bg-cq-red-soft border border-red-200 text-cq-red text-xs font-semibold flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <span id="authErrorText">Email/Username tidak terdaftar atau Kata Sandi tidak sesuai.</span>
+            </div>
+
+            <!-- Form Login -->
+            <form id="loginForm" onsubmit="event.preventDefault(); goToScreen('student-dashboard');" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-cq-text mb-1.5">Email atau Username</label>
+                <input type="text" required value="nadia.putri@sekolah.id" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cq-text mb-1.5">Kata Sandi</label>
+                <div class="relative">
+                  <input id="loginPassword" type="password" required value="coding123" class="w-full min-h-[44px] pl-4 pr-12 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm" />
+                  <button type="button" onclick="togglePass('loginPassword')" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-cq-muted hover:text-cq-text" title="Lihat/Sembunyikan">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn-3d btn-indigo w-full text-sm font-bold">Masuk ke CodingQuest</button>
+
+              <!-- Demo Cepat Peran -->
+              <div class="pt-3 border-t border-cq-border">
+                <p class="text-xs font-bold text-cq-muted mb-2.5">Simulasi Demo Cepat (Sesuai Peran UC-01/02):</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="goToScreen('student-dashboard')" class="btn-3d btn-secondary text-xs font-bold px-2">Masuk sbg Siswa</button>
+                  <button type="button" onclick="goToScreen('facilitator')" class="btn-3d btn-secondary text-xs font-bold px-2">Masuk sbg Fasilitator</button>
+                  <button type="button" onclick="goToScreen('admin')" class="btn-3d btn-secondary text-xs font-bold px-2">Masuk sbg Admin</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs pt-2">
+                <span class="text-cq-muted">Belum punya akun? <button type="button" onclick="switchAuthTab('register')" class="text-cq-indigo font-bold hover:underline">Daftar di sini</button></span>
+                <button type="button" onclick="toggleAuthError('login')" class="text-cq-red font-bold hover:underline">Uji State Error</button>
+              </div>
+            </form>
+
+            <!-- Form Register -->
+            <form id="registerForm" onsubmit="event.preventDefault(); showToast('Akun berhasil didaftarkan! (Simulasi)'); goToScreen('student-dashboard');" class="space-y-4 hidden">
+              <div>
+                <label class="block text-xs font-bold text-cq-text mb-1.5">Nama Lengkap</label>
+                <input type="text" required placeholder="Contoh: Nadia Putri" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-cq-text mb-1.5">Email / Username</label>
+                  <input type="text" required placeholder="nama@sekolah.id" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-cq-text mb-1.5">Kata Sandi</label>
+                  <input type="password" required placeholder="Min. 6 karakter" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cq-text mb-2">Pilih Peran Pengguna</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="roleCards">
+                  <button type="button" onclick="selectRole(this)" class="role-card text-left p-3 rounded-xl border-2 border-cq-border bg-white min-h-[44px] transition">
+                    <div class="text-sm font-bold">🎒 Siswa SD</div>
+                    <div class="text-[11px] text-cq-muted">Usia 7–12 Thn</div>
+                  </button>
+                  <button type="button" onclick="selectRole(this)" class="role-card text-left p-3 rounded-xl border-2 border-cq-indigo bg-cq-indigo-soft min-h-[44px] transition">
+                    <div class="text-sm font-bold text-cq-indigo">🚀 Siswa SMP</div>
+                    <div class="text-[11px] text-cq-muted">Usia 13–15 Thn</div>
+                  </button>
+                  <button type="button" onclick="selectRole(this)" class="role-card text-left p-3 rounded-xl border-2 border-cq-border bg-white min-h-[44px] transition">
+                    <div class="text-sm font-bold">👩‍🏫 Fasilitator</div>
+                    <div class="text-[11px] text-cq-muted">Guru / Orang Tua</div>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn-3d btn-emerald w-full text-sm font-bold">Buat Akun Gratis</button>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <span class="text-cq-muted">Sudah punya akun? <button type="button" onclick="switchAuthTab('login')" class="text-cq-indigo font-bold hover:underline">Masuk</button></span>
+                <button type="button" onclick="toggleAuthError('register')" class="text-cq-red font-bold hover:underline">Uji State Error</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 4: DASHBOARD SISWA
+    -------------------------------------------------------- -->
+    <section id="screen-student-dashboard" class="screen">
+      <div class="flex min-h-[calc(100vh-56px)]">
+        <!-- Sidebar Kiri -->
+        <aside class="hidden lg:flex w-64 bg-white border-r border-cq-border flex-col justify-between p-5 shrink-0">
+          <div>
+            <div class="flex items-center gap-2.5 px-2 mb-8">
+              <div class="w-9 h-9 rounded-xl bg-cq-indigo text-white flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="10" height="7" rx="2"/><rect x="11" y="13" width="10" height="7" rx="2"/></svg>
+              </div>
+              <span class="font-display text-xl font-bold">Coding<span class="text-cq-indigo">Quest</span></span>
+            </div>
+            <nav class="space-y-1.5">
+              <button onclick="goToScreen('student-dashboard')" class="w-full min-h-[44px] px-3.5 rounded-xl bg-cq-indigo-soft text-cq-indigo font-bold text-sm flex items-center gap-3">
+                <span>🏠</span> Beranda
+              </button>
+              <button onclick="goToScreen('student-dashboard')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3">
+                <span>🗺️</span> My Levels
+              </button>
+              <button onclick="goToScreen('playground')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3">
+                <span>🧩</span> Playground
+              </button>
+              <button onclick="goToScreen('leaderboard')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3">
+                <span>🏆</span> Leaderboard
+              </button>
+              <button onclick="showToast('Kamu punya 3 lencana aktif!')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3">
+                <span>🎖️</span> Lencana Saya
+              </button>
+            </nav>
+          </div>
+          <button onclick="goToScreen('landing')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-red hover:bg-cq-red-soft font-semibold text-sm flex items-center gap-3">
+            <span>🚪</span> Keluar
+          </button>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 min-w-0 flex flex-col">
+          <!-- Top Navbar -->
+          <header class="bg-white border-b border-cq-border px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-lg sm:text-xl font-bold leading-tight">Halo, Nadia! <span class="text-cq-indigo font-sans text-xs font-bold bg-cq-indigo-soft px-2 py-0.5 rounded-full ml-1">Siswa SMP</span></h1>
+              <p class="text-xs text-cq-muted hidden sm:block">Ayo lanjutkan tantangan Percabangan hari ini.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cq-orange-soft text-cq-orange font-display font-bold text-xs sm:text-sm border border-orange-200">🔥 7 Hari</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cq-indigo-soft text-cq-indigo font-display font-bold text-xs sm:text-sm border border-indigo-200">⭐ 680 XP</span>
+              <div class="w-10 h-10 rounded-full bg-cq-indigo text-white font-display font-bold text-sm flex items-center justify-center shrink-0">NP</div>
+            </div>
+          </header>
+
+          <div class="p-4 sm:p-8 max-w-[1060px] space-y-6">
+            <!-- 4 Kartu Ringkasan -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted mb-1">Progres Belajar</div>
+                <div class="font-display text-2xl font-bold text-cq-indigo">50%</div>
+                <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                  <div class="h-full bg-cq-indigo rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted mb-1">Level Selesai</div>
+                <div class="font-display text-2xl font-bold text-cq-emerald">2 <span class="text-sm text-cq-muted">/ 4</span></div>
+                <div class="text-[11px] font-semibold text-cq-emerald mt-1">Level 3 terbuka!</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted mb-1">Total Skor</div>
+                <div class="font-display text-2xl font-bold text-cq-text">680 <span class="text-sm text-cq-muted">/ 1.000</span></div>
+                <div class="text-[11px] font-semibold text-cq-muted mt-1">Peringkat #2 kelas</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted mb-1">Daily Streak</div>
+                <div class="font-display text-2xl font-bold text-cq-orange">7 Hari</div>
+                <div class="text-[11px] font-semibold text-cq-orange mt-1">Pertahankan besok!</div>
+              </div>
+            </div>
+
+            <!-- Grid My Levels (4 Kartu Quest) -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-xl font-bold">My Levels (Peta Tantangan)</h2>
+                <span class="text-xs font-semibold text-cq-muted">Selesaikan berurutan</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Level 1 -->
+                <div class="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-cq-emerald-soft text-cq-emerald text-xs font-bold">Level 1 • Selesai</span>
+                      <span class="text-cq-amber text-lg">★★★</span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold">Logika Dasar</h3>
+                    <p class="text-xs text-cq-muted mt-1">Menyusun urutan langkah gerak maju dan belok.</p>
+                  </div>
+                  <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                    <span class="font-display font-bold text-sm text-cq-emerald">250 Poin</span>
+                    <button onclick="goToScreen('playground')" class="btn-3d btn-secondary px-4 text-xs font-bold">Main Lagi</button>
+                  </div>
+                </div>
+
+                <!-- Level 2 -->
+                <div class="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-cq-emerald-soft text-cq-emerald text-xs font-bold">Level 2 • Selesai</span>
+                      <span class="text-lg"><span class="text-cq-amber">★★</span><span class="text-slate-300">☆</span></span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold">Perulangan</h3>
+                    <p class="text-xs text-cq-muted mt-1">Menggunakan blok loop untuk menghemat perintah.</p>
+                  </div>
+                  <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                    <span class="font-display font-bold text-sm text-cq-text">180 Poin</span>
+                    <button onclick="goToScreen('playground')" class="btn-3d btn-amber px-4 text-xs font-bold">Tingkatkan Skor</button>
+                  </div>
+                </div>
+
+                <!-- Level 3 -->
+                <div class="bg-cq-indigo-soft/50 rounded-2xl border-2 border-indigo-300 p-5 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-cq-indigo-soft text-cq-indigo text-xs font-bold">Level 3 • Terbuka</span>
+                      <span class="text-slate-300 text-lg">☆☆☆</span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold">Percabangan</h3>
+                    <p class="text-xs text-cq-muted mt-1">Gunakan kondisi jika-maka untuk melewati rintangan batu.</p>
+                  </div>
+                  <div class="flex items-center justify-between mt-4 pt-3 border-t border-indigo-100">
+                    <span class="font-display font-bold text-sm text-cq-indigo">Maks 250 Poin</span>
+                    <button onclick="goToScreen('playground')" class="btn-3d btn-indigo px-5 text-xs font-bold">Mulai Level</button>
+                  </div>
+                </div>
+
+                <!-- Level 4 -->
+                <div onclick="showToast('Selesaikan Level 3 terlebih dahulu untuk membuka Level 4!')" class="bg-slate-50 rounded-2xl border-2 border-cq-border p-5 flex flex-col justify-between opacity-75 cursor-pointer hover:opacity-90 transition">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-xs font-bold">Level 4 • Terkunci</span>
+                      <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-slate-600">Fungsi</h3>
+                    <p class="text-xs text-slate-500 mt-1">Selesaikan Level 3 untuk membuka tantangan ini.</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-200">
+                    <span class="text-xs font-bold text-slate-500">🔒 Prasyarat belum terpenuhi</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Mini Reward Badge -->
+            <div class="bg-white rounded-2xl border border-cq-border p-5 shadow-sm">
+              <h2 class="font-display text-lg font-bold mb-3">Reward Badge yang Sudah Diraih</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-cq-indigo-soft/60 border border-indigo-100">
+                  <div class="w-10 h-10 rounded-xl bg-cq-indigo text-white flex items-center justify-center text-lg">👣</div>
+                  <div><div class="font-bold text-sm">Langkah Pertama</div><div class="text-[11px] text-cq-muted">Selesai Level 1</div></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-cq-orange-soft border border-orange-100">
+                  <div class="w-10 h-10 rounded-xl bg-cq-orange text-white flex items-center justify-center text-lg">🔁</div>
+                  <div><div class="font-bold text-sm">Ahli Loop</div><div class="text-[11px] text-cq-muted">Selesai Level 2</div></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-cq-emerald-soft border border-emerald-100">
+                  <div class="w-10 h-10 rounded-xl bg-cq-emerald text-white flex items-center justify-center text-lg">🔥</div>
+                  <div><div class="font-bold text-sm">Rajin 7 Hari</div><div class="text-[11px] text-cq-muted">Streak 7 berturut-turut</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 5: CODING PLAYGROUND (3 Kolom Desktop 1280×720)
+    -------------------------------------------------------- -->
+    <section id="screen-playground" class="screen">
+      <div class="flex flex-col min-h-[calc(100vh-56px)] bg-slate-100">
+        <!-- Header Misi -->
+        <header class="bg-white border-b border-cq-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="goToScreen('student-dashboard')" class="btn-3d btn-secondary px-3 text-xs font-bold flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+              Dashboard
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-cq-indigo-soft text-cq-indigo text-[11px] font-bold">Level 3 • Percabangan</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-cq-text mt-0.5">Bantu Kody menuju bendera bintang!</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('hintModal')" class="btn-3d btn-amber px-4 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+              💡 Petunjuk
+            </button>
+            <button onclick="resetSimulation()" class="btn-3d btn-red px-4 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+              ↺ Reset
+            </button>
+            <button id="runSimBtn" onclick="runSimulation()" class="btn-3d btn-emerald px-5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              Jalankan
+            </button>
+          </div>
+        </header>
+
+        <!-- 3 Kolom Playground -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1440px] w-full mx-auto">
+          <!-- Kolom Kiri: Toolbox 6 Kategori -->
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-cq-border p-3 flex flex-col">
+            <div class="text-xs font-bold text-cq-muted uppercase tracking-wider mb-2.5">Kategori Blok</div>
+            <div class="grid grid-cols-3 lg:grid-cols-2 gap-1.5 mb-3" id="toolboxCategories">
+              <!-- Diisi via JS -->
+            </div>
+            <div class="text-[11px] font-bold text-cq-muted mb-2">Klik blok untuk menambah:</div>
+            <div id="toolboxBlocks" class="space-y-2 flex-1 overflow-y-auto pr-1">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+
+          <!-- Kolom Tengah: Slot Workspace Google Blockly -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-dashed border-indigo-200 p-4 flex flex-col relative">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold text-cq-text">Area Kerja Blok</span>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-cq-indigo text-[11px] font-bold border border-indigo-100">
+                Slot Integrasi Google Blockly (Komponen Kawan)
+              </span>
+            </div>
+            <div id="workspaceArea" class="flex-1 space-y-2 bg-slate-50/70 rounded-xl p-3 border border-slate-200 min-h-[300px] overflow-y-auto">
+              <!-- Diisi via JS -->
+            </div>
+            <div class="flex items-center justify-between mt-3 text-xs text-cq-muted">
+              <span>Jumlah blok: <strong id="blockCount" class="text-cq-text">0</strong> / 5 (Target 3★)</span>
+              <button onclick="clearWorkspace()" class="text-cq-red font-bold hover:underline">Kosongkan</button>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Kanvas Simulasi 2D -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-cq-border p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-cq-text">Kanvas Simulasi 2D</span>
+              <span id="simStatus" class="px-2.5 py-1 rounded-full bg-slate-100 text-cq-muted text-[11px] font-bold">Siap Dijalankan</span>
+            </div>
+            <div id="simGrid" class="grid grid-cols-5 gap-2 bg-emerald-50 p-3 rounded-2xl border-2 border-emerald-200 w-full max-w-[360px] mx-auto">
+              <!-- Grid 5x5 diisi via JS -->
+            </div>
+            <div class="mt-4 bg-slate-50 rounded-xl p-3 border border-cq-border text-xs text-cq-muted flex items-center justify-between">
+              <span>🤖 <strong>Kody</strong> (Mulai)</span>
+              <span>🪨 Rintangan</span>
+              <span>⭐ Bonus</span>
+              <span>🚩 Target</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 6: LEADERBOARD
+    -------------------------------------------------------- -->
+    <section id="screen-leaderboard" class="screen">
+      <div class="flex min-h-[calc(100vh-56px)]">
+        <aside class="hidden lg:flex w-64 bg-white border-r border-cq-border flex-col justify-between p-5 shrink-0">
+          <div>
+            <div class="flex items-center gap-2.5 px-2 mb-8">
+              <div class="w-9 h-9 rounded-xl bg-cq-indigo text-white flex items-center justify-center font-display font-bold">CQ</div>
+              <span class="font-display text-xl font-bold">Coding<span class="text-cq-indigo">Quest</span></span>
+            </div>
+            <nav class="space-y-1.5">
+              <button onclick="goToScreen('student-dashboard')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3"><span>🏠</span> Beranda</button>
+              <button onclick="goToScreen('playground')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3"><span>🧩</span> Playground</button>
+              <button onclick="goToScreen('leaderboard')" class="w-full min-h-[44px] px-3.5 rounded-xl bg-cq-indigo-soft text-cq-indigo font-bold text-sm flex items-center gap-3"><span>🏆</span> Leaderboard</button>
+            </nav>
+          </div>
+          <button onclick="goToScreen('landing')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-red hover:bg-cq-red-soft font-semibold text-sm flex items-center gap-3"><span>🚪</span> Keluar</button>
+        </aside>
+
+        <div class="flex-1 min-w-0">
+          <header class="bg-white border-b border-cq-border px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-xl font-bold">Papan Peringkat CodingQuest</h1>
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-cq-emerald">
+                <span class="w-2 h-2 rounded-full bg-cq-emerald animate-pulse"></span> Live Sync (Firebase Realtime)
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <button data-period="mingguan" onclick="renderLeaderboard('mingguan')" class="lb-tab px-3 sm:px-4 min-h-[40px] rounded-lg text-xs font-bold bg-white text-cq-indigo shadow-sm">Mingguan</button>
+              <button data-period="bulanan" onclick="renderLeaderboard('bulanan')" class="lb-tab px-3 sm:px-4 min-h-[40px] rounded-lg text-xs font-bold text-cq-muted hover:text-cq-text">Bulanan</button>
+              <button data-period="semua" onclick="renderLeaderboard('semua')" class="lb-tab px-3 sm:px-4 min-h-[40px] rounded-lg text-xs font-bold text-cq-muted hover:text-cq-text">Semua Waktu</button>
+            </div>
+          </header>
+
+          <div class="p-4 sm:p-8 max-w-[1000px] space-y-6">
+            <!-- Podium Juara 1, 2, 3 -->
+            <div id="lbPodium" class="grid grid-cols-3 gap-3 sm:gap-5 items-end pt-4">
+              <!-- Diisi via JS -->
+            </div>
+
+            <!-- Tabel Peringkat -->
+            <div class="bg-white rounded-3xl border border-cq-border shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-cq-border text-xs font-bold text-cq-muted uppercase">
+                      <th class="py-3.5 px-4">Peringkat</th>
+                      <th class="py-3.5 px-4">Nama Siswa</th>
+                      <th class="py-3.5 px-4">Jenjang</th>
+                      <th class="py-3.5 px-4">Bintang</th>
+                      <th class="py-3.5 px-4">Streak</th>
+                      <th class="py-3.5 px-4 text-right">Total Skor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lbTableBody" class="divide-y divide-cq-border text-sm">
+                    <!-- Diisi via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 7: DASHBOARD FASILITATOR (Guru TIK / Orang Tua)
+    -------------------------------------------------------- -->
+    <section id="screen-facilitator" class="screen">
+      <div class="flex min-h-[calc(100vh-56px)]">
+        <aside class="hidden lg:flex w-64 bg-white border-r border-cq-border flex-col justify-between p-5 shrink-0">
+          <div>
+            <div class="flex items-center gap-2.5 px-2 mb-8">
+              <div class="w-9 h-9 rounded-xl bg-cq-emerald text-white flex items-center justify-center font-display font-bold">CQ</div>
+              <span class="font-display text-xl font-bold">Fasilitator</span>
+            </div>
+            <nav class="space-y-1.5">
+              <button class="w-full min-h-[44px] px-3.5 rounded-xl bg-cq-emerald-soft text-cq-emerald font-bold text-sm flex items-center gap-3"><span>📊</span> Monitoring Siswa</button>
+              <button onclick="openModal('connectStudentModal')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3"><span>➕</span> Hubungkan Siswa</button>
+              <button onclick="goToScreen('leaderboard')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-muted hover:bg-slate-100 font-semibold text-sm flex items-center gap-3"><span>🏆</span> Leaderboard</button>
+            </nav>
+          </div>
+          <button onclick="goToScreen('landing')" class="w-full min-h-[44px] px-3.5 rounded-xl text-cq-red hover:bg-cq-red-soft font-semibold text-sm flex items-center gap-3"><span>🚪</span> Keluar</button>
+        </aside>
+
+        <div class="flex-1 min-w-0">
+          <header class="bg-white border-b border-cq-border px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-lg sm:text-xl font-bold">Dashboard Pemantauan Fasilitator</h1>
+              <p class="text-xs text-cq-muted hidden sm:block">Kelas 7A Informatika • Bu Ratna (Guru TIK)</p>
+            </div>
+            <button onclick="openModal('connectStudentModal')" class="btn-3d btn-emerald px-4 text-xs sm:text-sm font-bold">+ Hubungkan Siswa</button>
+          </header>
+
+          <div class="p-4 sm:p-8 max-w-[1100px] space-y-6">
+            <!-- 4 KPI -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted">Total Siswa Binaan</div>
+                <div class="font-display text-2xl font-bold mt-1">6</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted">Rata-rata Progres</div>
+                <div class="font-display text-2xl font-bold text-cq-indigo mt-1">54%</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted">Aktif Minggu Ini</div>
+                <div class="font-display text-2xl font-bold text-cq-emerald mt-1">5</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-cq-border p-4 shadow-sm">
+                <div class="text-xs font-bold text-cq-muted">Perlu Pendampingan</div>
+                <div class="font-display text-2xl font-bold text-cq-red mt-1">2</div>
+              </div>
+            </div>
+
+            <!-- Filter & Tabel Siswa Binaan -->
+            <div class="bg-white rounded-3xl border border-cq-border shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-cq-border flex flex-wrap items-center justify-between gap-3">
+                <input id="facSearch" oninput="renderFacilitatorTable()" type="text" placeholder="Cari nama siswa..." class="min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-indigo focus:outline-none text-sm w-full sm:w-72" />
+                <select id="facFilter" onchange="renderFacilitatorTable()" class="min-h-[44px] px-3 rounded-xl border-2 border-cq-border text-sm font-semibold bg-white">
+                  <option value="all">Semua Status</option>
+                  <option value="aktif">Aktif Belajar</option>
+                  <option value="belum">Belum Mengerjakan</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-cq-border text-xs font-bold text-cq-muted uppercase">
+                      <th class="py-3.5 px-4">Nama Siswa</th>
+                      <th class="py-3.5 px-4">Jenjang</th>
+                      <th class="py-3.5 px-4">Progres</th>
+                      <th class="py-3.5 px-4">Status Level 1–4</th>
+                      <th class="py-3.5 px-4">Bintang</th>
+                      <th class="py-3.5 px-4">Streak</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="facTableBody" class="divide-y divide-cq-border text-sm">
+                    <!-- Diisi via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         LAYAR 8: PANEL ADMIN KELOLA KONTEN
+    -------------------------------------------------------- -->
+    <section id="screen-admin" class="screen">
+      <div class="flex min-h-[calc(100vh-56px)]">
+        <aside class="hidden lg:flex w-64 bg-slate-900 text-white flex-col justify-between p-5 shrink-0">
+          <div>
+            <div class="flex items-center gap-2.5 px-2 mb-8">
+              <div class="w-9 h-9 rounded-xl bg-cq-indigo text-white flex items-center justify-center font-display font-bold">CQ</div>
+              <span class="font-display text-xl font-bold">Panel Admin</span>
+            </div>
+            <nav class="space-y-1.5">
+              <button class="w-full min-h-[44px] px-3.5 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center gap-3"><span>📚</span> Kelola Level</button>
+              <button onclick="openLevelDrawer()" class="w-full min-h-[44px] px-3.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm flex items-center gap-3"><span>➕</span> Tambah Level</button>
+            </nav>
+          </div>
+          <button onclick="goToScreen('landing')" class="w-full min-h-[44px] px-3.5 rounded-xl text-red-400 hover:bg-slate-800 font-semibold text-sm flex items-center gap-3"><span>🚪</span> Keluar</button>
+        </aside>
+
+        <div class="flex-1 min-w-0">
+          <header class="bg-white border-b border-cq-border px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-lg sm:text-xl font-bold">Panel Admin — Kelola Konten Level</h1>
+              <p class="text-xs text-cq-muted hidden sm:block">Pembaruan level terpusat di server (FR-10 &amp; UC-10)</p>
+            </div>
+            <button onclick="openLevelDrawer()" class="btn-3d btn-indigo px-4 text-xs sm:text-sm font-bold">+ Tambah Level Baru</button>
+          </header>
+
+          <div class="p-4 sm:p-8 max-w-[1100px]">
+            <div class="bg-white rounded-3xl border border-cq-border shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-cq-border text-xs font-bold text-cq-muted uppercase">
+                      <th class="py-3.5 px-4">Level &amp; Judul</th>
+                      <th class="py-3.5 px-4">Kategori Blok Aktif</th>
+                      <th class="py-3.5 px-4">Skor Maks</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTableBody" class="divide-y divide-cq-border text-sm">
+                    <!-- Diisi via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODALS & DRAWERS
+  ========================================================== -->
+
+  <!-- Modal Hint -->
+  <div id="hintModal" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-xl font-bold text-amber-600 flex items-center gap-2">💡 Petunjuk Misi</h3>
+        <button onclick="closeModal('hintModal')" class="w-10 h-10 rounded-xl hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-cq-muted leading-relaxed mb-4">
+        Kody harus berjalan ke kanan melewati rintangan batu menuju bendera bintang. Gunakan blok <strong>ulangi 3 kali</strong> lalu masukkan <strong>gerak maju</strong> agar susunan blok lebih efisien!
+      </p>
+      <div class="bg-cq-amber-soft rounded-xl p-3 text-xs font-semibold text-amber-900 mb-5">
+        Tip 3 Bintang: Selesaikan misi dengan maksimal 5 blok kode.
+      </div>
+      <button onclick="closeModal('hintModal')" class="btn-3d btn-amber w-full text-sm font-bold">Mengerti, Lanjutkan!</button>
+    </div>
+  </div>
+
+  <!-- Modal Hasil Permainan -->
+  <div id="resultModal" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-2 border-emerald-200 text-center">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cq-emerald-soft text-cq-emerald text-xs font-bold mb-3">
+        Level 3 Selesai!
+      </div>
+      <h3 class="font-display text-3xl font-bold text-cq-text">Hebat Sekali! 🎉</h3>
+      <div class="flex items-center justify-center gap-2 my-5 text-4xl text-cq-amber">
+        <span class="star-pop" style="animation-delay:0.05s">★</span>
+        <span class="star-pop" style="animation-delay:0.2s">★</span>
+        <span class="star-pop" style="animation-delay:0.35s">★</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="bg-cq-indigo-soft rounded-2xl p-3">
+          <div class="text-xs font-bold text-cq-muted">Skor Diperoleh</div>
+          <div class="font-display text-2xl font-bold text-cq-indigo">250 Poin</div>
+        </div>
+        <div class="bg-cq-orange-soft rounded-2xl p-3">
+          <div class="text-xs font-bold text-cq-muted">Badge Baru</div>
+          <div class="font-display text-sm font-bold text-cq-orange mt-1">🏆 Master Logika</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeModal('resultModal'); goToScreen('student-dashboard');" class="btn-3d btn-secondary text-sm font-bold">Dashboard</button>
+        <button onclick="closeModal('resultModal'); resetSimulation();" class="btn-3d btn-emerald text-sm font-bold">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Analisis Siswa (Fasilitator) -->
+  <div id="analysisModal" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cq-border">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="anStudentName" class="font-display text-xl font-bold">Analisis Siswa</h3>
+          <p id="anStudentMeta" class="text-xs text-cq-muted">Detail penguasaan 4 topik logika</p>
+        </div>
+        <button onclick="closeModal('analysisModal')" class="w-10 h-10 rounded-xl hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <div id="anBars" class="space-y-3 mb-5"></div>
+      <div id="anRecommendation" class="bg-cq-indigo-soft rounded-xl p-3.5 text-xs text-cq-indigo font-semibold mb-4"></div>
+      <button onclick="closeModal('analysisModal')" class="btn-3d btn-indigo w-full text-sm font-bold">Tutup Analisis</button>
+    </div>
+  </div>
+
+  <!-- Modal Hubungkan Siswa (NFR-04) -->
+  <div id="connectStudentModal" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cq-border">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-xl font-bold">Hubungkan Siswa Binaan</h3>
+        <button onclick="closeModal('connectStudentModal')" class="w-10 h-10 rounded-xl hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-cq-muted mb-4">Masukkan kode kelas atau email siswa agar terhubung ke dashboard Anda (sesuai RBAC NFR-04).</p>
+      <input type="text" placeholder="Contoh: siswa@sekolah.id atau KLS-7A" class="w-full min-h-[44px] px-4 rounded-xl border-2 border-cq-border focus:border-cq-emerald focus:outline-none text-sm mb-4" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('connectStudentModal')" class="btn-3d btn-secondary flex-1 text-sm font-bold">Batal</button>
+        <button onclick="closeModal('connectStudentModal'); showToast('Permintaan tautan siswa terkirim!');" class="btn-3d btn-emerald flex-1 text-sm font-bold">Hubungkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer / Modal Tambah & Sunting Level (Admin) -->
+  <div id="levelDrawer" class="hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex justify-end">
+    <div class="bg-white w-full max-w-md h-full p-6 shadow-2xl overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="drawerTitle" class="font-display text-xl font-bold">Tambah Level Baru</h3>
+        <button onclick="closeModal('levelDrawer')" class="w-10 h-10 rounded-xl hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <div id="adminFormError" class="hidden mb-4 p-3 rounded-xl bg-cq-red-soft border border-red-200 text-cq-red text-xs font-semibold"></div>
+      <form id="adminLevelForm" onsubmit="saveAdminLevel(event)" class="space-y-4 flex-1">
+        <input type="hidden" id="editLevelIndex" value="-1" />
+        <div>
+          <label class="block text-xs font-bold mb-1">Judul Level *</label>
+          <input id="lvlTitle" type="text" placeholder="Contoh: Level 5: Pola Bersarang" class="w-full min-h-[44px] px-3.5 rounded-xl border-2 border-cq-border text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Urutan Level</label>
+            <input id="lvlOrder" type="number" min="1" value="5" class="w-full min-h-[44px] px-3.5 rounded-xl border-2 border-cq-border text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Skor Maksimal *</label>
+            <input id="lvlScore" type="number" placeholder="250" value="250" class="w-full min-h-[44px] px-3.5 rounded-xl border-2 border-cq-border text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Target Misi *</label>
+          <textarea id="lvlTarget" rows="2" placeholder="Jelaskan tujuan misi yang harus dicapai siswa..." class="w-full p-3 rounded-xl border-2 border-cq-border text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-2">Kategori Blok Aktif</label>
+          <div class="grid grid-cols-2 gap-2 text-xs font-semibold" id="lvlBlockChecks">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Maks. Blok (3★)</label>
+            <input id="lvlMaxBlocks" type="number" min="1" value="5" class="w-full min-h-[44px] px-3.5 rounded-xl border-2 border-cq-border text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Petunjuk (Hint)</label>
+            <input id="lvlHint" type="text" placeholder="Gunakan blok ulangi..." class="w-full min-h-[44px] px-3.5 rounded-xl border-2 border-cq-border text-sm" />
+          </div>
+        </div>
+        <div class="pt-4 flex gap-2">
+          <button type="button" onclick="closeModal('levelDrawer')" class="btn-3d btn-secondary flex-1 text-sm font-bold">Batal</button>
+          <button type="submit" class="btn-3d btn-indigo flex-1 text-sm font-bold">Simpan Level</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT VANILLA
+  ========================================================== -->
+  <script>
+    // ---------- UTILITY: Toast & Clipboard ----------
+    let toastTimer = null;
+    function showToast(msg, colorClass = 'bg-emerald-400') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyHex(hex) {
+      const ta = document.createElement('textarea');
+      ta.value = hex;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(`Tersalin! ${hex}`);
+    }
+
+    // ---------- NAVIGATION ----------
+    function goToScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`screen-${id}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.proto-tab').forEach(btn => {
+        const active = btn.dataset.screen === id;
+        btn.className = active
+          ? 'proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition bg-indigo-600 text-white'
+          : 'proto-tab px-3 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-300 hover:bg-slate-800';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.proto-tab').forEach(btn => {
+      btn.addEventListener('click', () => goToScreen(btn.dataset.screen));
+    });
+
+    // Mode Presentasi
+    const protoBar = document.getElementById('protoBar');
+    const restoreProtoBtn = document.getElementById('restoreProtoBtn');
+    document.getElementById('togglePresentBtn').addEventListener('click', () => {
+      protoBar.classList.add('hidden');
+      restoreProtoBtn.classList.remove('hidden');
+    });
+    restoreProtoBtn.addEventListener('click', () => {
+      protoBar.classList.remove('hidden');
+      restoreProtoBtn.classList.add('hidden');
+    });
+
+    // Modal helper
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ---------- 1. DESIGN SYSTEM DATA ----------
+    const brandColors = [
+      { name: 'Primary Indigo', hex: '#4F46E5', role: 'Tombol utama & aksen' },
+      { name: 'Indigo Soft', hex: '#EEF2FF', role: 'Highlight aktif & XP' },
+      { name: 'Success Emerald', hex: '#10B981', role: 'Tombol Jalankan & selesai' },
+      { name: 'Gold Amber', hex: '#F59E0B', role: 'Bintang & tombol Hint' },
+      { name: 'Streak Orange', hex: '#F97316', role: 'Badge daily streak' },
+      { name: 'Sky Blue', hex: '#0EA5E9', role: 'Aksen sekunder & info' },
+      { name: 'Danger Red', hex: '#EF4444', role: 'Reset & error state' },
+      { name: 'Background', hex: '#F8FAFC', role: 'Latar kanvas utama' },
+      { name: 'Card Surface', hex: '#FFFFFF', role: 'Kartu, modal, panel' },
+      { name: 'Border', hex: '#E2E8F0', role: 'Garis pemisah lembut' },
+      { name: 'Text Primary', hex: '#0F172A', role: 'Teks judul & isi utama' },
+      { name: 'Text Muted', hex: '#475569', role: 'Caption & deskripsi' },
+    ];
+
+    const blocklyColors = [
+      { name: 'Motion', hex: '#3B82F6', role: 'Gerak & arah' },
+      { name: 'Looks', hex: '#8B5CF6', role: 'Tampilan & dialog' },
+      { name: 'Events', hex: '#F59E0B', role: 'Pemicu eksekusi' },
+      { name: 'Control', hex: '#F97316', role: 'Loop & percabangan' },
+      { name: 'Operators', hex: '#10B981', role: 'Logika & hitung' },
+      { name: 'Variables', hex: '#EC4899', role: 'Simpan nilai skor' },
+    ];
+
+    function renderSwatches(targetId, list) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = list.map(c => `
+        <button onclick="copyHex('${c.hex}')" class="group text-left bg-white rounded-2xl border border-cq-border overflow-hidden hover:border-cq-indigo hover:shadow-md transition">
+          <div class="h-16 w-full" style="background-color:${c.hex}"></div>
+          <div class="p-3">
+            <div class="text-xs font-bold text-cq-text">${c.name}</div>
+            <div class="text-[11px] font-mono font-bold text-cq-indigo mt-0.5">${c.hex}</div>
+            <div class="text-[10px] text-cq-muted mt-0.5">${c.role}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+    renderSwatches('brandColorsGrid', brandColors);
+    renderSwatches('blocklyColorsGrid', blocklyColors);
+
+    // ---------- 3. AUTH SCREEN ----------
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authErrorBanner').classList.add('hidden');
+      document.getElementById('authTabLogin').className = isLogin
+        ? 'min-h-[44px] rounded-xl text-sm font-bold bg-white text-cq-indigo shadow-sm transition'
+        : 'min-h-[44px] rounded-xl text-sm font-bold text-cq-muted hover:text-cq-text transition';
+      document.getElementById('authTabRegister').className = !isLogin
+        ? 'min-h-[44px] rounded-xl text-sm font-bold bg-white text-cq-indigo shadow-sm transition'
+        : 'min-h-[44px] rounded-xl text-sm font-bold text-cq-muted hover:text-cq-text transition';
+    }
+    function openAuthTab(tab) {
+      goToScreen('auth');
+      switchAuthTab(tab);
+    }
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    function selectRole(btn) {
+      document.querySelectorAll('.role-card').forEach(c => {
+        c.className = 'role-card text-left p-3 rounded-xl border-2 border-cq-border bg-white min-h-[44px] transition';
+      });
+      btn.className = 'role-card text-left p-3 rounded-xl border-2 border-cq-indigo bg-cq-indigo-soft min-h-[44px] transition';
+    }
+    function toggleAuthError(mode) {
+      const banner = document.getElementById('authErrorBanner');
+      const text = document.getElementById('authErrorText');
+      text.textContent = mode === 'login'
+        ? 'Email/Username tidak terdaftar atau Kata Sandi tidak sesuai.'
+        : 'Email/Username sudah digunakan. Silakan gunakan akun lain.';
+      banner.classList.remove('hidden');
+    }
+
+    // ---------- 5. CODING PLAYGROUND ----------
+    const toolboxData = {
+      Motion: { color: '#3B82F6', blocks: ['gerak maju 1 langkah', 'belok kanan 90°', 'belok kiri 90°'] },
+      Looks: { color: '#8B5CF6', blocks: ['katakan "Ayo!"', 'ganti kostum Kody'] },
+      Events: { color: '#F59E0B', blocks: ['ketika bendera diklik', 'ketika tombol spasi'] },
+      Control: { color: '#F97316', blocks: ['ulangi 3 kali', 'jika ada batu → belok'] },
+      Operators: { color: '#10B981', blocks: ['langkah < 5', 'skor + 10'] },
+      Variables: { color: '#EC4899', blocks: ['set langkah ke 0', 'ubah skor sebesar 10'] },
+    };
+    let activeCat = 'Events';
+    let workspaceBlocks = [
+      { label: 'ketika bendera diklik', color: '#F59E0B' },
+      { label: 'ulangi 3 kali', color: '#F97316' },
+      { label: 'gerak maju 1 langkah', color: '#3B82F6' },
+      { label: 'jika ada batu → belok', color: '#F97316' },
+    ];
+
+    function renderToolbox() {
+      const cats = document.getElementById('toolboxCategories');
+      cats.innerHTML = Object.entries(toolboxData).map(([name, d]) => `
+        <button onclick="activeCat='${name}'; renderToolbox();" class="min-h-[40px] px-2 rounded-xl text-[11px] font-bold text-white transition ${activeCat === name ? 'ring-2 ring-offset-1 ring-slate-900' : 'opacity-80 hover:opacity-100'}" style="background-color:${d.color}">
+          ${name}
+        </button>
+      `).join('');
+
+      const list = document.getElementById('toolboxBlocks');
+      const d = toolboxData[activeCat];
+      list.innerHTML = d.blocks.map(lbl => `
+        <button onclick="addBlock('${lbl.replace(/'/g, "\\'")}', '${d.color}')" class="blockly-chip w-full text-left" style="background-color:${d.color}">
+          <span>${lbl}</span>
+          <span class="text-white/80 text-xs font-bold">+</span>
+        </button>
+      `).join('');
+    }
+
+    function renderWorkspace() {
+      const area = document.getElementById('workspaceArea');
+      document.getElementById('blockCount').textContent = workspaceBlocks.length;
+      if (workspaceBlocks.length === 0) {
+        area.innerHTML = `<div class="h-full min-h-[240px] flex items-center justify-center text-sm font-semibold text-slate-400">Seret blok kode ke sini</div>`;
+        return;
+      }
+      area.innerHTML = workspaceBlocks.map((b, i) => `
+        <div class="blockly-chip" style="background-color:${b.color}; margin-left:${i === 0 ? 0 : (i >= 2 ? 20 : 10)}px">
+          <span>${b.label}</span>
+          <button onclick="removeBlock(${i})" class="w-7 h-7 rounded-lg bg-black/15 hover:bg-black/25 text-white text-xs font-bold flex items-center justify-center" title="Hapus blok">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addBlock(label, color) {
+      workspaceBlocks.push({ label, color });
+      renderWorkspace();
+    }
+    function removeBlock(idx) {
+      workspaceBlocks.splice(idx, 1);
+      renderWorkspace();
+    }
+    function clearWorkspace() {
+      workspaceBlocks = [];
+      renderWorkspace();
+    }
+
+    // Simulasi Grid 5x5
+    const pathCoords = [[0,0],[1,0],[2,0],[2,1],[2,2],[3,2],[4,2],[4,3],[4,4]];
+    const rockCoords = ['3,0','1,2','3,3','1,4'];
+    const starCoord = '2,2';
+    const flagCoord = '4,4';
+    let kodyPos = [0, 0];
+    let simTimer = null;
+
+    function renderGrid() {
+      const grid = document.getElementById('simGrid');
+      let html = '';
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 5; x++) {
+          const key = `${x},${y}`;
+          const isKody = kodyPos[0] === x && kodyPos[1] === y;
+          const isRock = rockCoords.includes(key);
+          const isStar = starCoord === key && !isKody;
+          const isFlag = flagCoord === key;
+          let bg = 'bg-white border border-emerald-200';
+          if (isRock) bg = 'bg-slate-200 border border-slate-300';
+          if (isFlag) bg = 'bg-amber-100 border-2 border-amber-300';
+
+          let inner = '';
+          if (isKody) {
+            inner = `<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cq-indigo text-white flex items-center justify-center shadow-md font-bold text-lg">🤖</div>`;
+          } else if (isRock) {
+            inner = `<span class="text-xl">🪨</span>`;
+          } else if (isFlag) {
+            inner = `<span class="text-2xl">🚩</span>`;
+          } else if (isStar) {
+            inner = `<span class="text-xl">⭐</span>`;
+          }
+          html += `<div class="sim-cell ${bg}">${inner}</div>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function runSimulation() {
+      if (workspaceBlocks.length === 0) {
+        showToast('Tambahkan blok kode terlebih dahulu!', 'bg-amber-400');
+        return;
+      }
+      clearInterval(simTimer);
+      let step = 0;
+      kodyPos = pathCoords[0];
+      renderGrid();
+      const status = document.getElementById('simStatus');
+      status.textContent = 'Sedang Berjalan...';
+      status.className = 'px-2.5 py-1 rounded-full bg-cq-emerald-soft text-cq-emerald text-[11px] font-bold';
+
+      simTimer = setInterval(() => {
+        step++;
+        if (step >= pathCoords.length) {
+          clearInterval(simTimer);
+          status.textContent = 'Misi Selesai!';
+          openModal('resultModal');
+          return;
+        }
+        kodyPos = pathCoords[step];
+        renderGrid();
+      }, 280);
+    }
+
+    function resetSimulation() {
+      clearInterval(simTimer);
+      kodyPos = [0, 0];
+      renderGrid();
+      const status = document.getElementById('simStatus');
+      status.textContent = 'Siap Dijalankan';
+      status.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-cq-muted text-[11px] font-bold';
+    }
+
+    renderToolbox();
+    renderWorkspace();
+    renderGrid();
+
+    // ---------- 6. LEADERBOARD ----------
+    const lbDatasets = {
+      mingguan: [
+        { name: 'Raka Pratama', init: 'RP', bg: 'bg-cq-amber', level: 'SMP', stars: 11, streak: 9, score: 750 },
+        { name: 'Nadia Putri', init: 'NP', bg: 'bg-cq-indigo', level: 'SMP', stars: 8, streak: 7, score: 680, me: true },
+        { name: 'Bima Ramadhan', init: 'BR', bg: 'bg-cq-sky', level: 'SD', stars: 7, streak: 5, score: 610 },
+        { name: 'Siti Aisyah', init: 'SA', bg: 'bg-cq-emerald', level: 'SMP', stars: 6, streak: 4, score: 540 },
+        { name: 'Dimas Arya', init: 'DA', bg: 'bg-pink-500', level: 'SD', stars: 5, streak: 2, score: 410 },
+      ],
+      bulanan: [
+        { name: 'Nadia Putri', init: 'NP', bg: 'bg-cq-indigo', level: 'SMP', stars: 12, streak: 7, score: 1840, me: true },
+        { name: 'Raka Pratama', init: 'RP', bg: 'bg-cq-amber', level: 'SMP', stars: 11, streak: 9, score: 1790 },
+        { name: 'Siti Aisyah', init: 'SA', bg: 'bg-cq-emerald', level: 'SMP', stars: 10, streak: 6, score: 1520 },
+        { name: 'Bima Ramadhan', init: 'BR', bg: 'bg-cq-sky', level: 'SD', stars: 9, streak: 5, score: 1310 },
+        { name: 'Dimas Arya', init: 'DA', bg: 'bg-pink-500', level: 'SD', stars: 6, streak: 2, score: 980 },
+      ],
+      semua: [
+        { name: 'Raka Pratama', init: 'RP', bg: 'bg-cq-amber', level: 'SMP', stars: 24, streak: 9, score: 4320 },
+        { name: 'Siti Aisyah', init: 'SA', bg: 'bg-cq-emerald', level: 'SMP', stars: 21, streak: 6, score: 3980 },
+        { name: 'Nadia Putri', init: 'NP', bg: 'bg-cq-indigo', level: 'SMP', stars: 20, streak: 7, score: 3740, me: true },
+        { name: 'Bima Ramadhan', init: 'BR', bg: 'bg-cq-sky', level: 'SD', stars: 15, streak: 5, score: 2890 },
+        { name: 'Dimas Arya', init: 'DA', bg: 'bg-pink-500', level: 'SD', stars: 10, streak: 2, score: 1940 },
+      ],
+    };
+
+    function renderLeaderboard(period) {
+      document.querySelectorAll('.lb-tab').forEach(btn => {
+        const active = btn.dataset.period === period;
+        btn.className = active
+          ? 'lb-tab px-3 sm:px-4 min-h-[40px] rounded-lg text-xs font-bold bg-white text-cq-indigo shadow-sm'
+          : 'lb-tab px-3 sm:px-4 min-h-[40px] rounded-lg text-xs font-bold text-cq-muted hover:text-cq-text';
+      });
+      const rows = lbDatasets[period];
+      const [first, second, third] = rows;
+      document.getElementById('lbPodium').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
+          <div class="text-2xl mb-1">🥈</div>
+          <div class="w-12 h-12 mx-auto rounded-full ${second.bg} text-white font-display font-bold flex items-center justify-center mb-2">${second.init}</div>
+          <div class="font-bold text-xs sm:text-sm truncate">${second.name}</div>
+          <div class="font-display font-bold text-cq-indigo text-sm mt-1">${second.score} XP</div>
+        </div>
+        <div class="bg-cq-amber-soft rounded-2xl border-2 border-amber-300 p-5 text-center shadow-md -mt-4">
+          <div class="text-3xl mb-1">🥇</div>
+          <div class="w-14 h-14 mx-auto rounded-full ${first.bg} text-white font-display font-bold text-lg flex items-center justify-center mb-2 ring-4 ring-white">${first.init}</div>
+          <div class="font-bold text-sm truncate">${first.name}</div>
+          <div class="font-display font-bold text-amber-700 text-base mt-1">${first.score} XP</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm">
+          <div class="text-2xl mb-1">🥉</div>
+          <div class="w-12 h-12 mx-auto rounded-full ${third.bg} text-white font-display font-bold flex items-center justify-center mb-2">${third.init}</div>
+          <div class="font-bold text-xs sm:text-sm truncate">${third.name}</div>
+          <div class="font-display font-bold text-cq-text text-sm mt-1">${third.score} XP</div>
+        </div>
+      `;
+
+      document.getElementById('lbTableBody').innerHTML = rows.map((r, i) => `
+        <tr class="${r.me ? 'bg-cq-indigo-soft/70 font-semibold' : 'hover:bg-slate-50'}">
+          <td class="py-3.5 px-4 font-display font-bold ${r.me ? 'text-cq-indigo' : 'text-cq-muted'}">#${i + 1}</td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full ${r.bg} text-white font-display font-bold text-xs flex items-center justify-center shrink-0">${r.init}</div>
+              <span>${r.name} ${r.me ? '<span class="ml-1 text-[11px] font-bold text-cq-indigo">(Kamu)</span>' : ''}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-xs font-bold">${r.level}</span></td>
+          <td class="py-3.5 px-4 font-bold text-cq-amber">★ ${r.stars}</td>
+          <td class="py-3.5 px-4 text-cq-orange font-bold">🔥 ${r.streak}</td>
+          <td class="py-3.5 px-4 text-right font-display font-bold text-cq-indigo">${r.score} XP</td>
+        </tr>
+      `).join('');
+    }
+    renderLeaderboard('mingguan');
+
+    // ---------- 7. DASHBOARD FASILITATOR ----------
+    const students = [
+      { name: 'Raka Pratama', level: 'SMP', pct: 100, lv: ['done','done','done','done'], stars: 11, streak: 9, topics: [100,95,90,85], rec: 'Siap diberikan tantangan pengayaan fungsi bersarang.' },
+      { name: 'Nadia Putri', level: 'SMP', pct: 50, lv: ['done','done','active','lock'], stars: 5, streak: 7, topics: [100,80,45,0], rec: 'Dampingi latihan efisiensi blok loop pada Level 2–3.' },
+      { name: 'Bima Ramadhan', level: 'SD', pct: 75, lv: ['done','done','done','lock'], stars: 8, streak: 5, topics: [95,90,70,20], rec: 'Sudah baik di urutan & perulangan; mulai kenalkan fungsi.' },
+      { name: 'Siti Aisyah', level: 'SMP', pct: 75, lv: ['done','done','done','active'], stars: 7, streak: 4, topics: [90,85,75,40], rec: 'Fokuskan pendampingan di konsep percabangan & fungsi.' },
+      { name: 'Dimas Arya', level: 'SD', pct: 25, lv: ['done','active','lock','lock'], stars: 2, streak: 2, topics: [75,30,0,0], rec: 'Perlu bimbingan ekstra pada konsep perulangan (Level 2).' },
+      { name: 'Aulia Zahra', level: 'SD', pct: 0, lv: ['lock','lock','lock','lock'], stars: 0, streak: 0, topics: [0,0,0,0], rec: 'Belum mengerjakan level apa pun. Arahkan mulai dari Level 1.' },
+    ];
+
+    function chipHtml(st, label) {
+      if (st === 'done') return `<span class="px-2 py-0.5 rounded-md bg-cq-emerald-soft text-cq-emerald text-[11px] font-bold">${label}</span>`;
+      if (st === 'active') return `<span class="px-2 py-0.5 rounded-md bg-cq-indigo-soft text-cq-indigo text-[11px] font-bold">${label}</span>`;
+      return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[11px] font-bold">${label}</span>`;
+    }
+
+    function renderFacilitatorTable() {
+      const q = document.getElementById('facSearch').value.toLowerCase();
+      const f = document.getElementById('facFilter').value;
+      const filtered = students.filter(s => {
+        const matchQ = s.name.toLowerCase().includes(q);
+        const matchF = f === 'all' ? true : (f === 'belum' ? s.pct === 0 : s.pct > 0);
+        return matchQ && matchF;
+      });
+      document.getElementById('facTableBody').innerHTML = filtered.map((s, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4 font-bold">${s.name}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-xs font-bold">${s.level}</span></td>
+          <td class="py-3.5 px-4 min-w-[140px]">
+            ${s.pct === 0
+              ? '<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold">Belum Mengerjakan</span>'
+              : `<div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-cq-indigo rounded-full" style="width:${s.pct}%"></div></div><span class="text-xs font-bold">${s.pct}%</span></div>`
+            }
+          </td>
+          <td class="py-3.5 px-4"><div class="flex gap-1">${chipHtml(s.lv[0],'L1')}${chipHtml(s.lv[1],'L2')}${chipHtml(s.lv[2],'L3')}${chipHtml(s.lv[3],'L4')}</div></td>
+          <td class="py-3.5 px-4 font-bold text-cq-amber">★ ${s.stars}</td>
+          <td class="py-3.5 px-4 font-bold text-cq-orange">${s.streak} hr</td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="openAnalysis(${students.indexOf(s)})" class="btn-3d btn-secondary px-3 text-xs font-bold">Lihat Analisis</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAnalysis(idx) {
+      const s = students[idx];
+      document.getElementById('anStudentName').textContent = s.name;
+      document.getElementById('anStudentMeta').textContent = `Jenjang ${s.level} • Progres keseluruhan ${s.pct}%`;
+      const labels = ['Urutan (Logika Dasar)', 'Perulangan (Loop)', 'Percabangan (If-Else)', 'Fungsi'];
+      const colors = ['bg-blk-motion', 'bg-blk-control', 'bg-blk-looks', 'bg-blk-operators'];
+      document.getElementById('anBars').innerHTML = labels.map((l, i) => `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>${l}</span><span>${s.topics[i]}%</span></div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${colors[i]} rounded-full transition-all" style="width:${s.topics[i]}%"></div></div>
+        </div>
+      `).join('');
+      document.getElementById('anRecommendation').textContent = `Rekomendasi Pendampingan: ${s.rec}`;
+      openModal('analysisModal');
+    }
+    renderFacilitatorTable();
+
+    // ---------- 8. PANEL ADMIN ----------
+    const allBlockNames = ['Motion', 'Looks', 'Events', 'Control', 'Operators', 'Variables'];
+    let adminLevels = [
+      { order: 1, title: 'Logika Dasar', target: 'Gerakkan karakter menuju bendera memakai urutan blok.', blocks: ['Motion','Events'], score: 250, maxBlocks: 4, hint: 'Susun gerak maju berurutan.', active: true },
+      { order: 2, title: 'Perulangan', target: 'Gunakan blok ulangi untuk menghemat perintah.', blocks: ['Motion','Events','Control'], score: 250, maxBlocks: 4, hint: 'Masukkan gerak maju ke dalam loop.', active: true },
+      { order: 3, title: 'Percabangan', target: 'Lewati rintangan batu dengan kondisi jika-maka.', blocks: ['Motion','Looks','Events','Control'], score: 250, maxBlocks: 5, hint: 'Gunakan blok jika ada batu.', active: true },
+      { order: 4, title: 'Fungsi', target: 'Buat fungsi untuk pola gerakan berulang.', blocks: ['Motion','Looks','Events','Control','Operators','Variables'], score: 250, maxBlocks: 6, hint: 'Panggil fungsi yang sudah dibuat.', active: false },
+    ];
+
+    function renderAdminTable() {
+      document.getElementById('adminTableBody').innerHTML = adminLevels.map((l, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-cq-text">Level ${l.order}: ${l.title}</div>
+            <div class="text-xs text-cq-muted mt-0.5 max-w-xs truncate">${l.target}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex flex-wrap gap-1">
+              ${l.blocks.map(b => `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold text-white" style="background-color:${toolboxData[b].color}">${b}</span>`).join('')}
+            </div>
+          </td>
+          <td class="py-3.5 px-4 font-display font-bold">${l.score}</td>
+          <td class="py-3.5 px-4">
+            <button onclick="toggleAdminLevel(${i})" class="inline-flex items-center gap-2 px-3 min-h-[36px] rounded-full text-xs font-bold transition ${l.active ? 'bg-cq-emerald-soft text-cq-emerald' : 'bg-slate-200 text-slate-600'}">
+              <span class="w-2 h-2 rounded-full ${l.active ? 'bg-cq-emerald' : 'bg-slate-500'}"></span>
+              ${l.active ? 'Aktif' : 'Nonaktif'}
+            </button>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="openLevelDrawer(${i})" class="btn-3d btn-secondary px-3 text-xs font-bold">Sunting</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleAdminLevel(idx) {
+      adminLevels[idx].active = !adminLevels[idx].active;
+      renderAdminTable();
+      showToast(`Level ${adminLevels[idx].order} ${adminLevels[idx].active ? 'diaktifkan' : 'dinonaktifkan'}.`);
+    }
+
+    function openLevelDrawer(idx = -1) {
+      document.getElementById('adminFormError').classList.add('hidden');
+      document.getElementById('editLevelIndex').value = idx;
+      const isEdit = idx >= 0;
+      document.getElementById('drawerTitle').textContent = isEdit ? `Sunting Level ${adminLevels[idx].order}` : 'Tambah Level Baru';
+      const data = isEdit ? adminLevels[idx] : { order: adminLevels.length + 1, title: '', score: '', target: '', blocks: ['Motion','Events'], maxBlocks: 5, hint: '' };
+      document.getElementById('lvlOrder').value = data.order;
+      document.getElementById('lvlTitle').value = data.title;
+      document.getElementById('lvlScore').value = data.score;
+      document.getElementById('lvlTarget').value = data.target;
+      document.getElementById('lvlMaxBlocks').value = data.maxBlocks;
+      document.getElementById('lvlHint').value = data.hint;
+
+      document.getElementById('lvlBlockChecks').innerHTML = allBlockNames.map(b => `
+        <label class="flex items-center gap-2 p-2 rounded-lg border border-cq-border cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" value="${b}" ${data.blocks.includes(b) ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
+          <span>${b}</span>
+        </label>
+      `).join('');
+
+      openModal('levelDrawer');
+    }
+
+    function saveAdminLevel(e) {
+      e.preventDefault();
+      const title = document.getElementById('lvlTitle').value.trim();
+      const target = document.getElementById('lvlTarget').value.trim();
+      const score = document.getElementById('lvlScore').value.trim();
+      const errBox = document.getElementById('adminFormError');
+
+      if (!title || !target || !score) {
+        errBox.textContent = 'Validasi gagal: Judul Level, Target Misi, dan Skor Maksimal wajib diisi (sesuai UC-10 skenario 3a).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const checked = Array.from(document.querySelectorAll('#lvlBlockChecks input:checked')).map(c => c.value);
+      const item = {
+        order: Number(document.getElementById('lvlOrder').value) || 1,
+        title,
+        target,
+        score: Number(score),
+        maxBlocks: Number(document.getElementById('lvlMaxBlocks').value) || 5,
+        hint: document.getElementById('lvlHint').value.trim(),
+        blocks: checked.length ? checked : ['Motion'],
+        active: true,
+      };
+      const idx = Number(document.getElementById('editLevelIndex').value);
+      if (idx >= 0) {
+        item.active = adminLevels[idx].active;
+        adminLevels[idx] = item;
+        showToast('Perubahan level berhasil disimpan!');
+      } else {
+        adminLevels.push(item);
+        showToast('Level baru berhasil ditambahkan!');
+      }
+      closeModal('levelDrawer');
+      renderAdminTable();
+    }
+
+    renderAdminTable();
+  </script>
+</body>
+</html>
