@@ -1,0 +1,69 @@
+{
+  "project": "CodingQuest",
+  "scoringRule": {
+    "maxScorePerLevel": 250,
+    "stars": {
+      "3": "Selesai dengan jumlah blok <= optimalBlocks",
+      "2": "Selesai dengan jumlah blok <= maxBlocks",
+      "1": "Selesai melebihi batas blok optimal"
+    }
+  },
+  "levels": [
+    {
+      "id": 1,
+      "title": "Logika Dasar (Urutan)",
+      "targetAudience": "SD (Usia 7–12 Tahun)",
+      "concept": "Sequence",
+      "instruction": "Susun blok gerakan secara berurutan agar karakter mencapai bendera bintang.",
+      "availableBlocks": ["move_forward", "turn_left", "turn_right", "jump"],
+      "optimalBlocks": 3,
+      "maxBlocks": 5,
+      "maxScore": 250,
+      "hint": "Gunakan blok 'move_forward' sebanyak 2 kali lalu 'jump' untuk mencapai bintang.",
+      "winCondition": "character.position == goal.position",
+      "failCondition": "character.position != goal.position || hitObstacle"
+    },
+    {
+      "id": 2,
+      "title": "Perulangan (Loop)",
+      "targetAudience": "SD (Usia 7–12 Tahun)",
+      "concept": "Loop",
+      "instruction": "Gunakan blok perulangan (repeat) agar karakter bisa berjalan jauh dengan sedikit blok.",
+      "availableBlocks": ["move_forward", "turn_left", "turn_right", "repeat"],
+      "optimalBlocks": 2,
+      "maxBlocks": 4,
+      "maxScore": 250,
+      "hint": "Masukkan blok 'move_forward' ke dalam blok 'repeat 4 times'.",
+      "winCondition": "character.position == goal.position && usedBlock('repeat')",
+      "failCondition": "character.position != goal.position"
+    },
+    {
+      "id": 3,
+      "title": "Percabangan (Conditional)",
+      "targetAudience": "SMP (Usia 13–15 Tahun)",
+      "concept": "If-Else",
+      "instruction": "Gunakan logika jika-maka (if-else) agar karakter bisa menghindari rintangan di depannya.",
+      "availableBlocks": ["move_forward", "jump", "turn_right", "if_obstacle", "repeat"],
+      "optimalBlocks": 4,
+      "maxBlocks": 6,
+      "maxScore": 250,
+      "hint": "Jika ada rintangan di depan, lakukan 'jump'. Jika tidak, lakukan 'move_forward'.",
+      "winCondition": "character.position == goal.position && usedBlock('if_obstacle')",
+      "failCondition": "hitObstacle || character.position != goal.position"
+    },
+    {
+      "id": 4,
+      "title": "Fungsi (Function)",
+      "targetAudience": "SMP (Usia 13–15 Tahun)",
+      "concept": "Function",
+      "instruction": "Buat sebuah fungsi untuk pola langkah yang berulang, lalu panggil fungsi tersebut untuk mencapai tujuan.",
+      "availableBlocks": ["move_forward", "turn_left", "turn_right", "define_function", "call_function"],
+      "optimalBlocks": 5,
+      "maxBlocks": 8,
+      "maxScore": 250,
+      "hint": "Definisikan fungsi 'langkah_aman', lalu panggil fungsi tersebut sebanyak 2 kali.",
+      "winCondition": "character.position == goal.position && usedBlock('define_function')",
+      "failCondition": "character.position != goal.position"
+    }
+  ]
+}
